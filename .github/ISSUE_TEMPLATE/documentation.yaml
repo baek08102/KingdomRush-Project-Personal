@@ -1,0 +1,43 @@
+name: 문서 작업
+description: 추가하거나 수정할 문서의 목적과 작업 범위를 정리합니다.
+title: "[Docs]: "
+body:
+  - type: dropdown
+    id: change-type
+    attributes:
+      label: 작업 유형
+      options:
+        - 새 문서 작성
+        - 기존 문서 수정
+        - 문서 이동 또는 삭제
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: 대상 문서
+      description: 문서 경로나 링크를 적어주세요. 새 문서라면 예상 위치를 적어주세요.
+      placeholder: 예시) README.md 또는 docs/stage-setup.md
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 작업 목적
+      description: 누가 이 문서를 읽고 무엇을 할 수 있어야 하는지 적어주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 작업 범위 및 완료 기준
+      placeholder: |
+        - [ ] 프로젝트에 필요한 Unity 버전과 여는 방법을 문서에 추가합니다.
+        - [ ] 문서의 순서대로 첫 번째 스테이지를 실행할 수 있는지 확인합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 관련 자료
+      description: 관련 이슈, 기존 문서, 참고 링크가 있다면 적어주세요.
