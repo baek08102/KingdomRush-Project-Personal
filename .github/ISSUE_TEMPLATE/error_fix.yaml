@@ -1,0 +1,44 @@
+name: 버그 수정
+description: 발견한 오류와 재현 방법, 기대 동작을 기록합니다.
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: 오류 현상
+      description: 어떤 상황에서 어떤 문제가 발생했는지 적어주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 재현 절차
+      description: 문제가 발생하기까지의 조작을 순서대로 적어주세요.
+      placeholder: |
+        1. 스테이지를 시작합니다.
+        2. 빈 기단을 빠르게 두 번 클릭합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: 기대 동작
+      placeholder: 타워는 한 번만 배치되고 골드도 한 번만 차감됩니다.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 발생 환경
+      placeholder: 예시) Windows 11, Unity 6, Play Mode, 첫 번째 스테이지
+  - type: textarea
+    id: logs
+    attributes:
+      label: 오류 로그
+      description: 관련 Unity Console 로그가 있다면 붙여넣어 주세요.
+      render: text
+  - type: upload
+    id: screenshots
+    attributes:
+      label: 스크린샷 또는 영상
+      description: 오류를 확인할 수 있는 자료가 있다면 첨부해 주세요.
