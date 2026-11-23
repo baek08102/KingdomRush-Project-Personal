@@ -1,16 +1,17 @@
+using System.Buffers.Text;
 using System.Collections.Generic;
 using Dreamteck.Splines;
+using Unity.VisualScripting;
 using UnityEngine;
 
 [RequireComponent(typeof(SplineFollower))]
-public abstract class MonsterUnit : Units
+public class MonsterUnit : Units
 {
     private static readonly List<MonsterUnit> ActiveMonsters = new();
 
-    [SerializeField] private SplineComputer route;
-    [SerializeField] private float lateralOffset;
-
+    private SplineComputer route;
     private SplineFollower follower;
+    private float lateralOffset;
     private bool routeActive;
 
     protected override State UnengagedState => State.Move;
@@ -98,5 +99,22 @@ public abstract class MonsterUnit : Units
         routeActive = false;
         follower.follow = false;
         Destroy(gameObject);
+    }
+
+
+    // test build
+
+    [ContextMenu("Call OnDamage")]
+    public override void OnDamage(int damage = 10)
+    {
+        base.OnDamage(damage);
+        Debug.Log($"onDamage called {this.Health}");
+    }
+
+    [ContextMenu("Call OnDie")]
+    public override void OnDie()
+    {
+        base.OnDie();
+        Debug.Log($"onDie called, this.State = {this.CurrentState}");
     }
 }
