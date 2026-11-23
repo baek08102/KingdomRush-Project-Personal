@@ -1,14 +1,9 @@
-
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
-[RequireComponent(typeof(Image))]
-public class TowerBuildSpot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+// 건설 지점의 타워 생성과 건설 진행만 담당한다.
+// 버튼 이미지 전환과 클릭은 BuildPointUI + Unity Button에서 처리한다.
+public class TowerBuildSpot : MonoBehaviour
 {
-    [Header("건설 지점 표시")]
-    [SerializeField] private Sprite hoverSprite;
-
     [Header("건설 진행")]
     [SerializeField, Min(0.01f)] private float constructionDuration = 1.5f;
     [SerializeField] private GameObject constructionVisual;
@@ -26,25 +21,20 @@ public class TowerBuildSpot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private GameObject currentTower;
     private GameObject pendingTowerPrefab;
     private float constructionElapsed;
-    private Image spotImage;
-    private Sprite idleSprite;
 
-    private void Awake()
-    {
-        spotImage = GetComponent<Image>();
-        idleSprite = spotImage.sprite;
-    }
+    // BuildPointUI에서 버튼 표시 및 클릭 가능 여부를 결정할 때 사용한다.
+    public bool CanBuild => isActiveAndEnabled &&
+                            currentTower == null &&
+                            pendingTowerPrefab == null;
 
     private void OnDisable()
     {
         bool wasBuilding = pendingTowerPrefab != null;
         pendingTowerPrefab = null;
-        spotImage.sprite = idleSprite;
 
         if (wasBuilding)
         {
             SetConstructionVisible(false);
-            spotImage.enabled = true;
         }
     }
 
@@ -71,40 +61,9 @@ public class TowerBuildSpot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         SetConstructionVisible(false);
     }
 
-    private void LateUpdate()
-    {
-        if (currentTower == null && pendingTowerPrefab == null && !spotImage.enabled)
-        {
-            spotImage.enabled = true;
-        }
-    }
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (isActiveAndEnabled && currentTower == null &&
-            pendingTowerPrefab == null && hoverSprite != null)
-        {
-            spotImage.sprite = hoverSprite;
-        }
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        spotImage.sprite = idleSprite;
-    }
-
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (isActiveAndEnabled && eventData.button == PointerEventData.InputButton.Left)
-        {
-            BuildTower(TowerType.Arrow);
-        }
-    }
-
     public void BuildTower(TowerType towerType)
     {
-        if (!Application.isPlaying || !isActiveAndEnabled ||
-            currentTower != null || pendingTowerPrefab != null)
+        if (!Application.isPlaying || !CanBuild)
         {
             return;
         }
@@ -126,8 +85,6 @@ public class TowerBuildSpot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         pendingTowerPrefab = selectedPrefab;
         constructionElapsed = 0f;
-        spotImage.sprite = idleSprite;
-        spotImage.enabled = false;
         SetProgress(0f);
         SetConstructionVisible(true);
     }
@@ -150,7 +107,7 @@ public class TowerBuildSpot : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
     }
 
-    // 이번 단계에서 화살 타워만 테스트
+    // 기존 테스트 메뉴 유지
     [ContextMenu("Test Build Arrow")]
     private void TestBuildArrow()
     {
