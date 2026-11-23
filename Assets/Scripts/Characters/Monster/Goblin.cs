@@ -1,16 +1,4 @@
-using UnityEngine;
-
-public class Goblin : IDamageable
+public class Goblin : MonsterUnit
 {
-    public State CurrentState { get; set; }
 
-    public void OnDamage(int damage)
-    {
-
-    }
-
-    public void OnDie()
-    {
-
-    }
 }
