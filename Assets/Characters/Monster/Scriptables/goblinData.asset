@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d3e8f2d0d1c4e34b9ac3c6932c0c8a5, type: 3}
-  m_Name: goblinData
+  m_Name: GoblinData
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
   health: 20
   atkMin: 1
