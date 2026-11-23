@@ -3,9 +3,8 @@ using UnityEngine.Serialization;
 
 public abstract class Units : MonoBehaviour, IDamageable
 {
-    private MonsterData data;
+    public MonsterData data;
 
-    public int startingHealth;
     public int Health { get; private set; }
     public bool isDead => CurrentState == State.Die;
     public State CurrentState { get; private set; }
@@ -15,6 +14,7 @@ public abstract class Units : MonoBehaviour, IDamageable
     protected abstract State UnengagedState { get; }
 
     private float nextAttackTime;
+    private int startingHealth;
 
     public virtual void OnEnable()
     {
