@@ -11,14 +11,6 @@ body:
       required: true
 
   - type: textarea
-    id: actual-behavior
-    attributes:
-      label: 실제 동작
-      placeholder: 예) 창 너비를 줄이면 닫기 버튼이 화면 밖으로 밀려납니다.
-    validations:
-      required: true
-
-  - type: textarea
     id: expected-behavior
     attributes:
       label: 기대 동작
