@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 // GuardTower 프리팹에 붙이는 병사 소환 및 충원 컴포넌트.
 // 병사 3명(기본 설정)을 생성하고, 쓰러진 병사를 설정 시간 뒤 충원한다.
@@ -11,49 +10,51 @@ public class GuardTower : MonoBehaviour
     [SerializeField, Min(0)] private int buildCost = 70;
     [SerializeField, Range(1, 6)] private int soldierCount = 3;
     [SerializeField, Min(0.1f)] private float respawnSeconds = 10f;
+    [SerializeField, Min(0.01f)] private float movementRadius = 2.037037f;
+    [SerializeField, Min(0f)] private float formationRadius = 0.2055556f;
+    [SerializeField, Min(1f)] private float upgradeHealthMultiplier = 1.5f;
+    [SerializeField, Min(1f)] private float upgradeDamageMultiplier = 1.5f;
 
     [Header("프리팹 및 집결 위치")]
     [SerializeField] private GuardSoldier soldierPrefab;
-    [SerializeField] private RectTransform rallyPoint;
-    [SerializeField] private Button towerButton;
-    [SerializeField] private GameObject towerRing;
-    [SerializeField] private Button rallyButton;
-    [SerializeField] private Sprite invalidRallySprite;
-
-    [Header("병사 이동 범위")]
-    [SerializeField, Min(1f)] private float movementRadius = 300f;
-    [SerializeField, Min(0f)] private float formationRadius = 32f;
+    [SerializeField] private SpriteRenderer worldRange;
+    [SerializeField] private SpriteRenderer worldRally;
+    [SerializeField] private SpriteRenderer worldInvalidRally;
 
     [Header("디버그")]
     [SerializeField] private bool showDebugLog = true;
 
-    private RectTransform soldierParent;
     private GuardSoldier[] soldiers;
     private Coroutine[] respawnCoroutines;
     private bool initialized;
     private bool shuttingDown;
-    private int rallyPlacementFrame = -1;
-    private Camera canvasCamera;
-    private RectTransform rallyOverlay;
-    private RectTransform rangeIndicator;
-    private RectTransform invalidIndicator;
     private float invalidIndicatorUntil;
-    private Camera worldCamera;
-    private float worldUnitsPerCanvasUnit;
+    private static GuardTower activeWorldRally;
+    private static int worldRallyInputFrame = -1;
+    private Vector2 worldRallyPosition;
+    private bool upgraded;
+    private GuardRallyRoad road;
+    private bool hasRallyPosition;
 
-    private float MovementRadius => ToWorldUnits(Mathf.Max(1f, movementRadius));
-    private float FormationRadius => Mathf.Clamp(ToWorldUnits(formationRadius), 0f, MovementRadius);
-    public Vector2 Center { get; private set; }
-    public Vector2 RallyPosition { get; private set; }
+    private float MovementRadius => Mathf.Max(0.01f, movementRadius);
+    private float FormationRadius => Mathf.Clamp(formationRadius, 0f, MovementRadius);
     public int BuildCost => buildCost;
+    public Vector2 Center => transform.position;
+    public Vector2 RallyPosition => worldRallyPosition;
+    internal static bool BlocksWorldBuildInput =>
+        activeWorldRally != null || worldRallyInputFrame == Time.frameCount;
+    internal bool CanUpgrade => initialized && !upgraded;
 
-    internal float ToWorldUnits(float canvasUnits) => canvasUnits * worldUnitsPerCanvasUnit;
-    internal Vector3 GetVisualPosition(Vector3 worldPosition)
+    internal void Upgrade()
     {
-        Vector2 screen = worldCamera.WorldToScreenPoint(worldPosition);
-        RectTransformUtility.ScreenPointToWorldPointInRectangle(
-            soldierParent, screen, canvasCamera, out Vector3 uiPosition);
-        return uiPosition;
+        if (!CanUpgrade) return;
+
+        upgraded = true;
+        foreach (GuardSoldier soldier in soldiers)
+        {
+            if (soldier != null && !soldier.IsDead)
+                soldier.ApplyUpgrade(upgradeHealthMultiplier, upgradeDamageMultiplier);
+        }
     }
 
     public bool IsInMovementRange(Vector2 position)
@@ -67,100 +68,124 @@ public class GuardTower : MonoBehaviour
         return center + Vector2.ClampMagnitude(position - center, MovementRadius);
     }
 
-    public Vector2 GetFormationPosition(Vector2 offset)
-    {
-        Vector2 center = Center;
-        Vector2 groupCenter = center +
-            Vector2.ClampMagnitude(RallyPosition - center, MovementRadius - FormationRadius);
-        return groupCenter + offset;
-    }
+    public Vector2 GetFormationPosition(Vector2 offset) => RallyPosition + offset;
+    internal bool IsOnRoad(Vector2 position) => road != null && road.Contains(position);
 
     private void Start()
     {
-        if (soldierPrefab == null || soldierPrefab.data == null || rallyPoint == null)
+        if (soldierPrefab == null || soldierPrefab.data == null || worldRally == null)
         {
-            Debug.LogError("[GuardTower] Soldier Prefab, 해당 프리팹의 Data, Rally Point를 연결하세요.", this);
+            Debug.LogError("[GuardTower] Soldier Prefab의 Data와 World Rally를 연결하세요.", this);
             enabled = false;
             return;
         }
 
-        // 프리팹 에셋에는 씬의 Canvas를 직접 연결할 수 없으므로 실행 시 자동 탐색한다.
-        Canvas canvas = GetComponentInParent<Canvas>();
-        if (canvas == null || !(canvas.rootCanvas.transform is RectTransform))
-        {
-            Debug.LogError("[GuardTower] UI 병영을 Canvas 아래에 배치해야 합니다.", this);
-            enabled = false;
-            return;
-        }
-
-        soldierParent = (RectTransform)canvas.rootCanvas.transform;
-        canvasCamera = canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay
-            ? null : canvas.rootCanvas.worldCamera;
-
-        MonsterOverlay battlefield = FindFirstObjectByType<MonsterOverlay>();
-        worldCamera = battlefield != null && battlefield.WorldCamera != null
-            ? battlefield.WorldCamera : Camera.main;
-        if (worldCamera == null || !worldCamera.orthographic ||
-            !TryScreenToWorld(RectTransformUtility.WorldToScreenPoint(canvasCamera, transform.position), out Vector2 center) ||
-            !TryScreenToWorld(RectTransformUtility.WorldToScreenPoint(canvasCamera, rallyPoint.position), out Vector2 initialRally))
-        {
-            Debug.LogError("[GuardTower] 전장 XY 평면을 보는 직교 카메라를 연결하세요.", this);
-            enabled = false;
-            return;
-        }
-
-        CanvasScaler scaler = canvas.rootCanvas.GetComponent<CanvasScaler>();
-        float referenceHeight = scaler != null ? scaler.referenceResolution.y : soldierParent.rect.height;
-        Center = center;
-        worldUnitsPerCanvasUnit = 2f * worldCamera.orthographicSize / Mathf.Max(1f, referenceHeight);
-        if (towerButton != null) towerButton.onClick.AddListener(ToggleTowerRing);
-        if (rallyButton != null) rallyButton.onClick.AddListener(BeginRallyPlacement);
+        road = FindFirstObjectByType<GuardRallyRoad>();
+        if (worldRally.sprite != null)
+            AttackTower.FitWorldSprite(worldRally, new Vector2(0.48f, 0.215f));
+        if (worldInvalidRally != null && worldInvalidRally.sprite != null)
+            AttackTower.FitWorldSprite(worldInvalidRally, Vector2.one * 0.39f);
+        SetWorldMarkers(false);
 
         int count = Mathf.Max(1, soldierCount);
         soldiers = new GuardSoldier[count];
         respawnCoroutines = new Coroutine[count];
         initialized = true;
-        SetRallyPosition(ClampToMovementRange(initialRally));
-
-        for (int i = 0; i < count; i++)
-            SpawnSoldier(i);
-    }
-
-    private void ToggleTowerRing()
-    {
-        if (!isActiveAndEnabled) return;
-        EndRallyPlacement();
-        if (towerRing != null)
-            towerRing.SetActive(!towerRing.activeSelf);
-    }
-
-    private void BeginRallyPlacement()
-    {
-        if (!isActiveAndEnabled || !initialized) return;
-        rallyPlacementFrame = Time.frameCount;
-        if (towerRing != null)
-            towerRing.SetActive(false);
-        if (rallyOverlay == null)
-            CreateRallyOverlay();
-        rallyOverlay.SetAsLastSibling();
-        if (invalidIndicator != null)
-            invalidIndicator.gameObject.SetActive(false);
-        RefreshRangeIndicator();
-        rallyOverlay.gameObject.SetActive(true);
+        if (TryFindInitialRallyPosition(out Vector2 initialRally))
+            SetRallyPosition(initialRally);
     }
 
     private void Update()
     {
-        Mouse mouse = Mouse.current;
-        if (rallyPlacementFrame < 0)
+        if (activeWorldRally == this)
+            UpdateWorldRally();
+    }
+
+    private void SetRallyPosition(Vector2 position)
+    {
+        worldRallyPosition = position;
+        worldRally.transform.position = new Vector3(position.x, position.y, transform.position.z);
+        if (hasRallyPosition)
+        {
+            foreach (GuardSoldier soldier in soldiers)
+            {
+                if (soldier != null && !soldier.IsDead)
+                    soldier.MoveToFormation();
+            }
+            return;
+        }
+
+        hasRallyPosition = true;
+        for (int i = 0; i < soldiers.Length; i++)
+            SpawnSoldier(i);
+    }
+
+    private bool CanDeployAt(Vector2 position)
+    {
+        if (!IsOnRoad(position) || !IsInMovementRange(position))
+            return false;
+
+        for (int i = 0; i < soldiers.Length; i++)
+        {
+            Vector2 slot = position + GetSlotOffset(i);
+            if (!IsOnRoad(slot) || !IsInMovementRange(slot))
+                return false;
+        }
+        return true;
+    }
+
+    private bool TryFindInitialRallyPosition(out Vector2 position)
+    {
+        position = worldRally.transform.position;
+        if (road == null)
+            return false;
+
+        if (CanDeployAt(position))
+            return true;
+
+        const int directions = 32;
+        int steps = Mathf.Max(1, Mathf.CeilToInt(MovementRadius / 0.1f));
+        for (int step = 0; step <= steps; step++)
+        {
+            float radius = MovementRadius * step / steps;
+            for (int i = 0; i < directions; i++)
+            {
+                float angle = 2f * Mathf.PI * i / directions;
+                position = Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                if (CanDeployAt(position))
+                    return true;
+            }
+        }
+        return false;
+    }
+    private void EndRallyPlacement()
+    {
+        if (activeWorldRally != this)
             return;
 
-        RefreshRangeIndicator();
-        if (invalidIndicator != null && invalidIndicator.gameObject.activeSelf &&
-            Time.unscaledTime >= invalidIndicatorUntil)
-            invalidIndicator.gameObject.SetActive(false);
+        activeWorldRally = null;
+        worldRallyInputFrame = Time.frameCount;
+        SetWorldMarkers(false);
+    }
 
-        if (rallyPlacementFrame == Time.frameCount || mouse == null)
+
+    internal void BeginRallyPlacement()
+    {
+        if (!initialized || !isActiveAndEnabled || BlocksWorldBuildInput)
+            return;
+
+        activeWorldRally = this;
+        worldRallyInputFrame = Time.frameCount;
+        SetWorldMarkers(true);
+    }
+
+    private void UpdateWorldRally()
+    {
+        if (worldInvalidRally != null && Time.unscaledTime >= invalidIndicatorUntil)
+            worldInvalidRally.enabled = false;
+
+        Mouse mouse = Mouse.current;
+        if (mouse == null || worldRallyInputFrame == Time.frameCount)
             return;
 
         if (mouse.rightButton.wasPressedThisFrame)
@@ -169,125 +194,67 @@ public class GuardTower : MonoBehaviour
             return;
         }
 
-        if (!mouse.leftButton.wasReleasedThisFrame)
+        Camera camera = Camera.main;
+        if (!mouse.leftButton.wasReleasedThisFrame || camera == null)
             return;
 
-        Vector2 screenPosition = mouse.position.ReadValue();
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                soldierParent, screenPosition, canvasCamera, out Vector2 localPoint))
+        Ray ray = camera.ScreenPointToRay(mouse.position.ReadValue());
+        if (!new Plane(Vector3.forward, transform.position).Raycast(ray, out float distance))
             return;
 
-        if (!soldierParent.rect.Contains(localPoint) ||
-            !TryScreenToWorld(screenPosition, out Vector2 worldPoint) || !IsInMovementRange(worldPoint))
+        Vector3 position = ray.GetPoint(distance);
+        if (!CanDeployAt(position))
         {
-            if (invalidIndicator != null)
+            if (worldInvalidRally != null)
             {
-                invalidIndicator.anchoredPosition = localPoint;
+                worldInvalidRally.transform.position = position;
+                worldInvalidRally.enabled = true;
                 invalidIndicatorUntil = Time.unscaledTime + 0.65f;
-                invalidIndicator.gameObject.SetActive(true);
             }
             return;
         }
 
-        SetRallyPosition(worldPoint);
-        foreach (GuardSoldier soldier in soldiers)
-        {
-            if (soldier != null)
-                soldier.MoveToFormation();
-        }
+        SetRallyPosition(position);
         EndRallyPlacement();
     }
 
-    private bool TryScreenToWorld(Vector2 screen, out Vector2 position)
+    private void SetWorldMarkers(bool visible)
     {
-        Ray ray = worldCamera.ScreenPointToRay(screen);
-        var battlefieldPlane = new Plane(Vector3.forward, Vector3.zero);
-        bool intersects = battlefieldPlane.Raycast(ray, out float distance);
-        position = intersects ? (Vector2)ray.GetPoint(distance) : Vector2.zero;
-        return intersects;
-    }
-
-    private void SetRallyPosition(Vector2 worldPoint)
-    {
-        RallyPosition = worldPoint;
-        rallyPoint.position = GetVisualPosition(worldPoint);
-    }
-
-    private void EndRallyPlacement()
-    {
-        rallyPlacementFrame = -1;
-        if (rallyOverlay != null)
-            rallyOverlay.gameObject.SetActive(false);
-    }
-
-    private void RefreshRangeIndicator()
-    {
-        Vector2 center = Center;
-        Vector2 localCenter = soldierParent.InverseTransformPoint(GetVisualPosition(center));
-        Vector2 localEdge = soldierParent.InverseTransformPoint(
-            GetVisualPosition(center + Vector2.one * MovementRadius));
-        Vector2 radius = localEdge - localCenter;
-        rangeIndicator.anchoredPosition = localCenter;
-        rangeIndicator.sizeDelta = 2f * new Vector2(Mathf.Abs(radius.x), Mathf.Abs(radius.y));
-    }
-
-    private void CreateRallyOverlay()
-    {
-        var overlay = new GameObject("Rally Placement", typeof(RectTransform), typeof(Canvas),
-            typeof(GraphicRaycaster), typeof(Image));
-        overlay.layer = gameObject.layer;
-        rallyOverlay = (RectTransform)overlay.transform;
-        rallyOverlay.SetParent(soldierParent, false);
-        rallyOverlay.anchorMin = Vector2.zero;
-        rallyOverlay.anchorMax = Vector2.one;
-        rallyOverlay.pivot = soldierParent.pivot;
-        rallyOverlay.offsetMin = Vector2.zero;
-        rallyOverlay.offsetMax = Vector2.zero;
-        var overlayCanvas = overlay.GetComponent<Canvas>();
-        overlayCanvas.overrideSorting = true;
-        overlayCanvas.sortingOrder = 1000;
-        var blocker = overlay.GetComponent<Image>();
-        blocker.color = Color.clear;
-        blocker.canvasRenderer.cullTransparentMesh = false;
-
-        var range = CreateIndicator<GuardRallyGraphic>("Movement Range");
-        range.color = new Color(0.23f, 0.62f, 0.84f, 0.4f);
-        rangeIndicator = range.rectTransform;
-
-        if (invalidRallySprite != null)
+        worldRally.enabled = visible && hasRallyPosition;
+        if (worldRange != null)
         {
-            var marker = CreateIndicator<Image>("Invalid Rally Point");
-            marker.sprite = invalidRallySprite;
-            invalidIndicator = marker.rectTransform;
-            invalidIndicator.sizeDelta = new Vector2(42f, 42f);
+            worldRange.enabled = visible && worldRange.sprite != null;
+            if (worldRange.enabled)
+                AttackTower.FitWorldSprite(worldRange, Vector2.one * (2f * MovementRadius));
         }
-    }
-
-    private T CreateIndicator<T>(string label) where T : Graphic
-    {
-        var visual = new GameObject(label, typeof(RectTransform), typeof(T));
-        visual.layer = rallyOverlay.gameObject.layer;
-        var graphic = visual.GetComponent<T>();
-        graphic.transform.SetParent(rallyOverlay, false);
-        graphic.rectTransform.anchorMin = rallyOverlay.pivot;
-        graphic.rectTransform.anchorMax = rallyOverlay.pivot;
-        graphic.raycastTarget = false;
-        return graphic;
+        if (!visible && worldInvalidRally != null)
+            worldInvalidRally.enabled = false;
     }
 
     private void SpawnSoldier(int index)
     {
-        GuardSoldier soldier = Instantiate(soldierPrefab, soldierParent, false);
+        GuardSoldier soldier = Instantiate(soldierPrefab);
+        if (!soldier.gameObject.activeSelf)
+            soldier.gameObject.SetActive(true);
         soldier.name = $"GuardSoldier_{index + 1}";
         soldiers[index] = soldier;
         soldier.Died += OnSoldierDied;
-        float angle = Mathf.PI * 0.5f - 2f * Mathf.PI * index / soldiers.Length;
-        Vector2 offset = soldiers.Length == 1 ? Vector2.zero :
-            new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * FormationRadius;
-        soldier.Initialize(soldierParent, this, offset, showDebugLog);
+        Vector2 offset = GetSlotOffset(index);
+        soldier.Initialize(this, offset, showDebugLog);
+        if (upgraded)
+            soldier.ApplyUpgrade(upgradeHealthMultiplier, upgradeDamageMultiplier);
 
         if (showDebugLog)
             Debug.Log($"[GuardTower] {soldier.name} 소환 (Militia)", this);
+    }
+
+    private Vector2 GetSlotOffset(int index)
+    {
+        if (soldiers.Length == 1)
+            return Vector2.zero;
+
+        float angle = Mathf.PI * 0.5f - 2f * Mathf.PI * index / soldiers.Length;
+        return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * FormationRadius;
     }
 
     private void OnSoldierDied(GuardSoldier deadSoldier)
@@ -321,7 +288,7 @@ public class GuardTower : MonoBehaviour
 
     private void OnEnable()
     {
-        if (!initialized || soldiers == null || respawnCoroutines == null) return;
+        if (!initialized || !hasRallyPosition || soldiers == null || respawnCoroutines == null) return;
         for (int i = 0; i < soldiers.Length; i++)
         {
             if (soldiers[i] == null && respawnCoroutines[i] == null)
@@ -332,7 +299,6 @@ public class GuardTower : MonoBehaviour
     private void OnDisable()
     {
         EndRallyPlacement();
-        if (towerRing != null) towerRing.SetActive(false);
         if (respawnCoroutines == null) return;
         for (int i = 0; i < respawnCoroutines.Length; i++)
         {
@@ -345,9 +311,6 @@ public class GuardTower : MonoBehaviour
     private void OnDestroy()
     {
         shuttingDown = true;
-        if (rallyOverlay != null) Destroy(rallyOverlay.gameObject);
-        if (towerButton != null) towerButton.onClick.RemoveListener(ToggleTowerRing);
-        if (rallyButton != null) rallyButton.onClick.RemoveListener(BeginRallyPlacement);
         if (soldiers == null) return;
         foreach (GuardSoldier soldier in soldiers)
         {

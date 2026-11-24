@@ -58,6 +58,13 @@ public abstract class Units : MonoBehaviour, IDamageable
     }
 
     protected virtual bool CanKeepOpponent(Units opponent) => true;
+    protected virtual float AttackDamageMultiplier => 1f;
+
+    protected void IncreaseHealth(int amount)
+    {
+        if (!isDead && amount > 0)
+            Health += amount;
+    }
 
     public virtual void OnDamage(int damage, TowerDamageType damageType)
     {
@@ -176,6 +183,6 @@ public abstract class Units : MonoBehaviour, IDamageable
 
         nextAttackTime = Time.time + interval;
         int damage = Random.Range(Mathf.Min(data.atkMin, data.atkMax), Mathf.Max(data.atkMin, data.atkMax) + 1);
-        Opponent.OnDamage(damage, TowerDamageType.Physical);
+        Opponent.OnDamage(Mathf.RoundToInt(damage * AttackDamageMultiplier), TowerDamageType.Physical);
     }
 }

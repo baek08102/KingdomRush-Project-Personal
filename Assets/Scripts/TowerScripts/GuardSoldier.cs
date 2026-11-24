@@ -1,39 +1,38 @@
 using System;
 using UnityEngine;
 
-[RequireComponent(typeof(RectTransform))]
 public class GuardSoldier : AlliedUnit
 {
     public event Action<GuardSoldier> Died;
 
     private GuardTower tower;
-    private RectTransform soldierView;
-    private Vector3 worldPosition;
     private Vector2 formationOffset;
     private Predicate<MonsterUnit> canEngage;
     private float nextSearchTime;
     private bool deathNotified;
+    private float attackDamageMultiplier = 1f;
 
-    public override Vector3 WorldPosition => worldPosition;
     public int CurrentHealth => Health;
     public bool IsDead => isDead;
+    protected override float AttackDamageMultiplier => attackDamageMultiplier;
 
-    public void Initialize(RectTransform parentCanvas, GuardTower owner, Vector2 offset, bool enableLog)
+    public void Initialize(GuardTower owner, Vector2 offset, bool enableLog)
     {
         tower = owner;
         formationOffset = offset;
         canEngage = CanKeepOpponent;
-        soldierView = GetComponent<RectTransform>();
-        soldierView.anchorMin = parentCanvas.pivot;
-        soldierView.anchorMax = parentCanvas.pivot;
-        soldierView.localScale = Vector3.one;
-
-        SetMovementPosition(tower.Center + formationOffset);
-        LateUpdate();
+        Vector2 spawn = tower.Center + formationOffset * 0.25f;
+        transform.position = new Vector3(spawn.x, spawn.y, tower.transform.position.z);
         MoveToFormation();
 
         if (enableLog)
             Debug.Log($"[GuardSoldier] {name} 생성 | HP {Health} | 공격력 {data.atkMin}~{data.atkMax}", this);
+    }
+
+    internal void ApplyUpgrade(float healthMultiplier, float damageMultiplier)
+    {
+        attackDamageMultiplier = Mathf.Max(1f, damageMultiplier);
+        IncreaseHealth(Mathf.RoundToInt(data.health * (Mathf.Max(1f, healthMultiplier) - 1f)));
     }
 
     public void MoveToFormation()
@@ -72,7 +71,7 @@ public class GuardSoldier : AlliedUnit
 
         float radius = Mathf.Max(0f, DetectionRange);
         Vector2 position = opponent.WorldPosition;
-        return tower.IsInMovementRange(position) &&
+        return tower.IsInMovementRange(position) && tower.IsOnRoad(position) &&
                (position - tower.RallyPosition).sqrMagnitude <= radius * radius;
     }
 
@@ -86,14 +85,6 @@ public class GuardSoldier : AlliedUnit
 
     protected override Vector2 ConstrainDestination(Vector2 destination) =>
         tower.ClampToMovementRange(destination);
-
-    protected override void SetMovementPosition(Vector3 position) => worldPosition = position;
-
-    private void LateUpdate()
-    {
-        if (tower != null)
-            soldierView.position = tower.GetVisualPosition(WorldPosition);
-    }
 
     public void TakeDamage(int amount) => OnDamage(amount, TowerDamageType.Physical);
 
