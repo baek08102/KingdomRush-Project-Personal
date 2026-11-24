@@ -13,7 +13,7 @@ public class MonsterOverlay : MonoBehaviour
 
     private Vector2 ReferenceWorldSize => 2f * worldCamera.orthographicSize * new Vector2(ReferenceAspect, 1f);
 
-    [ContextMenu("Spawn Monster With Overlay")]
+    // [ContextMenu("Spawn Monster With Overlay")]
     public void SpawnMonster()
     {
         if (spawner != null) spawner.Spawn();
