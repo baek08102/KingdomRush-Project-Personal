@@ -54,7 +54,7 @@ public class BuildPointUI : MonoBehaviour
 
         if (barracksButton != null)
         {
-            barracksButton.onClick.AddListener(() => OnSelectTower(TowerType.Barracks));
+            barracksButton.onClick.AddListener(() => OnSelectTower(TowerType.Guard));
         }
 
         if (mageButton != null)
