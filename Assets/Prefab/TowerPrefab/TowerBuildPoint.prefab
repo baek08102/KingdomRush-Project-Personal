@@ -618,9 +618,9 @@ MonoBehaviour:
   constructionVisual: {fileID: 2800336410776791374}
   progressFill: {fileID: 2800336410776791341}
   arrowPrefab: {fileID: 455679951130583113, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
-  magicPrefab: {fileID: 455679951130583113, guid: 4276ae7315b946bea40e1c30ee379930, type: 3}
-  bombPrefab: {fileID: 455679951130583113, guid: 23e657bf03e64863bce76cb81c3385c0, type: 3}
-  guardPrefab: {fileID: 455679951130583113, guid: 966f6ef15d6043b7a10a9616563d1c51, type: 3}
+  magicPrefab: {fileID: 2206101439053455003, guid: 4276ae7315b946bea40e1c30ee379930, type: 3}
+  bombPrefab: {fileID: 2206101439053455003, guid: 23e657bf03e64863bce76cb81c3385c0, type: 3}
+  guardPrefab: {fileID: 2206101439053455003, guid: 966f6ef15d6043b7a10a9616563d1c51, type: 3}
   buildPoint: {fileID: 3828031446289095813}
 --- !u!1 &3626650485040706910
 GameObject:

@@ -157,6 +157,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8048031003582037683, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      propertyPath: towerData
+      value: 
+      objectReference: {fileID: 11400000, guid: fe56edf8a04e8b64681e403df399ceb0, type: 2}
+    - target: {fileID: 8048031003582037683, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
       propertyPath: towerType
       value: 3
       objectReference: {fileID: 0}

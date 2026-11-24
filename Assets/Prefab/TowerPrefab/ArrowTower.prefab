@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 5190330300034656728}
   - component: {fileID: 8048031003582037683}
-  - component: {fileID: 8537984654459572031}
   m_Layer: 5
   m_Name: ArrowTower
   m_TagString: Untagged
@@ -52,14 +51,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f82a0a8f8b0f02c4e8e3444c17bf46c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttackTower
-  towerType: 0
+  towerData: {fileID: 11400000, guid: 445fdf461087685468a101b0670bc2f6, type: 2}
   attackRangeImage: {fileID: 7551751071297483138}
   showAttackRange: 1
-  buildCost: 70
-  minDamage: 4
-  maxDamage: 6
-  attackInterval: 0.8
-  attackRange: 220
   monsterTag: Monster
   showDebugLog: 1
 --- !u!1 &1929292078292987053
