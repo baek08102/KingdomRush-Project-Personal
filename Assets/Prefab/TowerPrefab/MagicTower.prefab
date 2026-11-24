@@ -36,6 +36,30 @@ PrefabInstance:
       propertyPath: towerType
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3927574135648279042, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 131
+      objectReference: {fileID: 0}
+    - target: {fileID: 5190330300034656728, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5190330300034656728, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8830934916808779486, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      propertyPath: m_SpriteState.m_PressedSprite
+      value:
+      objectReference: {fileID: 21300000, guid: 607ee0e760b54a5494f1d045f4828c83, type: 3}
+    - target: {fileID: 8830934916808779486, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      propertyPath: m_SpriteState.m_SelectedSprite
+      value:
+      objectReference: {fileID: 21300000, guid: 607ee0e760b54a5494f1d045f4828c83, type: 3}
+    - target: {fileID: 8830934916808779486, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      propertyPath: m_SpriteState.m_HighlightedSprite
+      value:
+      objectReference: {fileID: 21300000, guid: 607ee0e760b54a5494f1d045f4828c83, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
