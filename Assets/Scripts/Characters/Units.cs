@@ -9,8 +9,7 @@ public abstract class Units : MonoBehaviour, IDamageable
         FormationReached,
         MoveOrdered,
         MoveCompleted,
-        Died,
-        Disabled,
+        EngagementEnded,
     }
 
     public MonsterData data;
@@ -37,7 +36,7 @@ public abstract class Units : MonoBehaviour, IDamageable
 
     protected virtual void OnDisable()
     {
-        HandleStateEvent(StateEvent.Disabled);
+        ReleaseOpponent();
     }
 
     protected void Update()
@@ -70,13 +69,13 @@ public abstract class Units : MonoBehaviour, IDamageable
 
     public virtual void OnDie()
     {
-        HandleStateEvent(StateEvent.Died);
+        ChangeState(State.Die);
+        Debug.Log($"[Units]: base OnDie called, this unit's Current State is {CurrentState}");
     }
 
     protected bool HandleStateEvent(StateEvent stateEvent, Units target = null)
     {
-        if (stateEvent != StateEvent.Disabled &&
-            (isDead || (!isActiveAndEnabled && stateEvent != StateEvent.Died)))
+        if (isDead || !isActiveAndEnabled)
             return false;
 
         switch (stateEvent)
@@ -116,14 +115,8 @@ public abstract class Units : MonoBehaviour, IDamageable
                 ChangeState(UnengagedState);
                 break;
 
-            case StateEvent.Died:
-                Health = 0;
-                ChangeState(State.Die);
-                ReleaseOpponent();
-                break;
-
-            case StateEvent.Disabled:
-                ReleaseOpponent();
+            case StateEvent.EngagementEnded:
+                ChangeState(UnengagedState);
                 break;
 
             default:
@@ -140,8 +133,7 @@ public abstract class Units : MonoBehaviour, IDamageable
         if (opponent == null || opponent.Opponent != this) return;
 
         opponent.Opponent = null;
-        if (!opponent.isDead && opponent.isActiveAndEnabled)
-            opponent.ChangeState(opponent.UnengagedState);
+        opponent.HandleStateEvent(StateEvent.EngagementEnded);
     }
 
     private void ChangeState(State next)
@@ -149,10 +141,15 @@ public abstract class Units : MonoBehaviour, IDamageable
         if (CurrentState == next || isDead) return;
 
         CurrentState = next;
-        if (next == State.Attack && data != null && data.atkSpeed > 0f)
+        if (next == State.Die)
+            Health = 0;
+        else if (next == State.Attack && data != null && data.atkSpeed > 0f)
             nextAttackTime = Time.time + 1f / data.atkSpeed;
 
         OnStateChanged(next);
+
+        if (next == State.Die)
+            ReleaseOpponent();
     }
 
     protected virtual void OnStateChanged(State state) { }

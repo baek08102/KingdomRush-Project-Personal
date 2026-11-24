@@ -193,6 +193,5 @@ public class MonsterUnit : Units
     public override void OnDie()
     {
         base.OnDie();
-        Debug.Log($"onDie called, this.State = {this.CurrentState}");
     }
 }
