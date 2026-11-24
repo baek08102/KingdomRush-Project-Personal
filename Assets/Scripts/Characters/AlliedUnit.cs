@@ -5,36 +5,22 @@ public class AlliedUnit : Units
     [SerializeField, Min(0f)] private float detectionRange = 2f;
     [SerializeField, Min(0.01f)] private float combatSpacing = 0.5f;
 
-    private bool hasMoveOrder;
     private Vector2 moveDestination;
 
-    protected override State UnengagedState => hasMoveOrder ? State.Move : State.Ready;
-
-    public override void OnEnable()
-    {
-        hasMoveOrder = false;
-        base.OnEnable();
-    }
+    protected override State UnengagedState => State.Ready;
 
     public void MoveTo(Vector2 destination)
     {
-        if (isDead || !isActiveAndEnabled) return;
-
-        moveDestination = destination;
-        hasMoveOrder = true;
-        ReleaseOpponent();
-        ChangeState(State.Move);
+        if (HandleStateEvent(StateEvent.MoveOrdered))
+            moveDestination = destination;
     }
 
     protected override void TickMovement()
     {
-        if (hasMoveOrder)
+        if (HasMoveOrder)
         {
             if (MoveTowards(moveDestination))
-            {
-                hasMoveOrder = false;
-                ChangeState(State.Ready);
-            }
+                HandleStateEvent(StateEvent.MoveCompleted);
 
             return;
         }
@@ -44,12 +30,12 @@ public class AlliedUnit : Units
             if (detectionRange <= 0f || MoveSpeed <= 0f) return;
 
             MonsterUnit target = MonsterUnit.FindClosestAvailable(transform.position, detectionRange);
-            if (!TryReserveOpponent(target)) return;
+            if (!HandleStateEvent(StateEvent.OpponentFound, target)) return;
         }
 
         Vector2 formationPosition = (Vector2)Opponent.transform.position - Vector2.right * combatSpacing;
         if (MoveTowards(formationPosition))
-            BeginCombat();
+            HandleStateEvent(StateEvent.FormationReached);
     }
 
     private bool MoveTowards(Vector2 destination)
