@@ -1,9 +1,7 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
-// 화살/마법/폭탄 타워의 1차 공격 테스트.
-// 능력치는 TowerData 에셋에서 읽고, 실제 피해 적용 및 폭탄 범위 피해는 추후 연결한다.
+// 화살, 마법, 폭탄 타워의 월드 사거리와 공격을 관리한다.
 [ExecuteAlways]
 public class AttackTower : MonoBehaviour
 {
@@ -11,16 +9,23 @@ public class AttackTower : MonoBehaviour
     [SerializeField] private TowerData towerData;
 
     [Header("공격 범위 디버그")]
-    [SerializeField] private Image attackRangeImage;
+    [SerializeField] private SpriteRenderer attackRangeRenderer;
     [SerializeField] private bool showAttackRange = true;
-
-    [Header("몬스터 탐색")]
-    [SerializeField] private string monsterTag = "Monster";
 
     [Header("디버그")]
     [SerializeField] private bool showDebugLog = true;
 
     private Coroutine attackCoroutine;
+    private bool upgraded;
+    internal bool CanUpgrade => towerData != null && !upgraded;
+
+    internal void Upgrade()
+    {
+        if (!CanUpgrade) return;
+
+        upgraded = true;
+        UpdateAttackRangeVisual();
+    }
 
     private void OnEnable()
     {
@@ -65,36 +70,12 @@ public class AttackTower : MonoBehaviour
 
     private void UpdateAttackRangeVisual()
     {
-        if (attackRangeImage == null || towerData == null)
+        if (towerData == null || attackRangeRenderer == null)
             return;
 
-        RectTransform rangeRect = attackRangeImage.rectTransform;
-        float diameter = towerData.attackRange * 2f;
-
-        // 기존 UI Canvas 좌표에 맞춰 원의 지름을 보정한다.
-        Canvas canvas = attackRangeImage.canvas;
-        Transform canvasTransform = canvas != null ? canvas.rootCanvas.transform : null;
-        Vector3 horizontal = rangeRect.TransformVector(Vector3.right);
-        Vector3 vertical = rangeRect.TransformVector(Vector3.up);
-
-        if (canvasTransform != null)
-        {
-            horizontal = canvasTransform.InverseTransformVector(horizontal);
-            vertical = canvasTransform.InverseTransformVector(vertical);
-        }
-
-        Vector2 size = new Vector2(
-            diameter / Mathf.Max(horizontal.magnitude, 0.0001f),
-            diameter / Mathf.Max(vertical.magnitude, 0.0001f)
-        );
-
-        if (rangeRect.sizeDelta != size)
-            rangeRect.sizeDelta = size;
-
-        if (attackRangeImage.enabled != showAttackRange)
-            attackRangeImage.enabled = showAttackRange;
-
-        attackRangeImage.raycastTarget = false;
+        attackRangeRenderer.enabled = showAttackRange && attackRangeRenderer.sprite != null && WorldAttackRadius > 0f;
+        if (attackRangeRenderer.enabled)
+            FitWorldSprite(attackRangeRenderer, Vector2.one * (2f * WorldAttackRadius));
     }
 
     private IEnumerator CoAttack()
@@ -125,66 +106,77 @@ public class AttackTower : MonoBehaviour
         }
     }
 
+    private float WorldAttackRadius => Mathf.Max(0f, towerData.attackRange) *
+        (upgraded ? Mathf.Max(1f, towerData.upgradeRangeMultiplier) : 1f);
+
     private GameObject FindTarget()
     {
-        GameObject[] monsters;
-
-        try
-        {
-            monsters = GameObject.FindGameObjectsWithTag(monsterTag);
-        }
-        catch (UnityException)
-        {
-            Debug.LogError($"[AttackTower] '{monsterTag}' 태그가 등록되지 않았습니다.", this);
-            enabled = false;
+        GameObject nearest = null;
+        Vector2 towerPosition = transform.position;
+        float nearestDistance = WorldAttackRadius * WorldAttackRadius;
+        if (nearestDistance <= 0f)
             return null;
-        }
 
-        GameObject nearestMonster = null;
-        float nearestDistance = float.MaxValue;
-        Vector2 towerPosition = GetScreenPosition(transform);
-
-        Canvas canvas = GetComponentInParent<Canvas>();
-        float canvasScale = canvas != null ? canvas.rootCanvas.scaleFactor : 1f;
-
-        foreach (GameObject monster in monsters)
+        foreach (MonsterUnit monster in FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None))
         {
-            Vector2 monsterPosition = GetScreenPosition(monster.transform);
-            float distance = Vector2.Distance(towerPosition, monsterPosition)
-                             / Mathf.Max(canvasScale, 0.01f);
+            if (!monster.isActiveAndEnabled || monster.isDead)
+                continue;
 
-            if (distance <= towerData.attackRange && distance < nearestDistance)
+            Consider(monster.gameObject, monster.WorldPosition);
+        }
+        foreach (GameObject taggedMonster in GameObject.FindGameObjectsWithTag("Monster"))
+        {
+            if (taggedMonster.TryGetComponent<MonsterUnit>(out _))
+                continue;
+
+            if (taggedMonster.TryGetComponent<Units>(out var unit))
             {
-                nearestDistance = distance;
-                nearestMonster = monster;
+                if (unit.isActiveAndEnabled && !unit.isDead)
+                    Consider(taggedMonster, unit.WorldPosition);
+            }
+            else if (taggedMonster.TryGetComponent<IDamageable>(out _))
+            {
+                Consider(taggedMonster, taggedMonster.transform.position);
             }
         }
+        return nearest;
 
-        return nearestMonster;
+        void Consider(GameObject target, Vector2 position)
+        {
+            float distance = (position - towerPosition).sqrMagnitude;
+            if (distance > nearestDistance)
+                return;
+
+            nearestDistance = distance;
+            nearest = target;
+        }
     }
 
-    private static Vector2 GetScreenPosition(Transform target)
+    internal static void FitWorldSprite(SpriteRenderer renderer, Vector2 size)
     {
-        Canvas canvas = target.GetComponentInParent<Canvas>();
+        Transform visual = renderer.transform;
+        Vector3 scale = visual.parent != null ? visual.parent.lossyScale : Vector3.one;
+        Vector2 bounds = (Vector2)renderer.sprite.bounds.size *
+            new Vector2(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+        if (bounds.x <= 0f || bounds.y <= 0f)
+            return;
 
-        if (canvas != null && target is RectTransform)
-        {
-            Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay
-                ? null : canvas.worldCamera;
-            return RectTransformUtility.WorldToScreenPoint(uiCamera, target.position);
-        }
-
-        Camera mainCamera = Camera.main;
-        return mainCamera != null
-            ? (Vector2)mainCamera.WorldToScreenPoint(target.position)
-            : (Vector2)target.position;
+        Vector2 fitted = size / bounds;
+        var localScale = new Vector3(fitted.x, fitted.y, visual.localScale.z);
+        if (visual.localScale != localScale)
+            visual.localScale = localScale;
     }
 
     private void Attack(GameObject target)
     {
         int min = Mathf.Min(towerData.minDamage, towerData.maxDamage);
         int max = Mathf.Max(towerData.minDamage, towerData.maxDamage);
-        int damage = Random.Range(min, max + 1);
+        float multiplier = upgraded ? Mathf.Max(1f, towerData.upgradeDamageMultiplier) : 1f;
+        int damage = Mathf.RoundToInt(Random.Range(min, max + 1) * multiplier);
+        if (!target.TryGetComponent<IDamageable>(out var damageable))
+            return;
+
+        damageable.OnDamage(damage, towerData.damageType);
 
         if (showDebugLog)
         {
@@ -192,11 +184,9 @@ public class AttackTower : MonoBehaviour
                 $"[{towerData.towerType}] 공격 판정! " +
                 $"대상: {target.name} | " +
                 $"공격력: {damage} | " +
-                $"피해 유형: {towerData.damageType} " +
-                "(현재는 로그 테스트, 실제 HP 감소 없음)", this);
+                $"피해 유형: {towerData.damageType}", this);
         }
 
-        // TODO: 몬스터 담당자와 실제 피해 전달 방식 확정 후 연결.
         // TODO: Bomb의 범위 피해는 폭발 위치와 피해 대상 판정 구현 후 추가.
         // TODO: canAttackFlying 판정은 몬스터 타입 정보 연동 후 추가.
     }

@@ -17,6 +17,8 @@ MonoBehaviour:
   minDamage: 4
   maxDamage: 6
   attackInterval: 0.8
-  attackRange: 220
+  attackRange: 2.037037
+  upgradeDamageMultiplier: 1.5
+  upgradeRangeMultiplier: 1.15
   damageType: 0
   canAttackFlying: 1
