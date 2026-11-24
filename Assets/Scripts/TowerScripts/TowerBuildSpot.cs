@@ -73,7 +73,7 @@ public class TowerBuildSpot : MonoBehaviour
             TowerType.Arrow => arrowPrefab,
             TowerType.Magic => magicPrefab,
             TowerType.Bomb => bombPrefab,
-            TowerType.Barracks => guardPrefab,
+            TowerType.Guard => guardPrefab,
             _ => null
         };
 

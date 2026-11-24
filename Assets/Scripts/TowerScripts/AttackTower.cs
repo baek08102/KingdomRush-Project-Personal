@@ -38,9 +38,9 @@ public class AttackTower : MonoBehaviour
         }
 
         // 경비병은 별도 소환 스크립트로 구현한다.
-        if (towerData.towerType == TowerType.Barracks)
+        if (towerData.towerType == TowerType.Guard)
         {
-            Debug.LogWarning("[AttackTower] Barracks는 별도의 병사 소환 로직을 사용하세요.", this);
+            Debug.LogWarning("[AttackTower] Guard는 별도의 병사 소환 로직을 사용하세요.", this);
             enabled = false;
             return;
         }
