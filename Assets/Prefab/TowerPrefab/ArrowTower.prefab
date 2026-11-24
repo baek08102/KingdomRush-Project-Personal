@@ -171,7 +171,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5597bf01bb346d4095f2e17552bd852, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuardTower
-  soldierData: {fileID: 11400000, guid: c22179ac44f8d9342833c199df986ab7, type: 2}
+  buildCost: 70
+  soldierCount: 3
+  respawnSeconds: 10
   soldierPrefab: {fileID: 6957803768519584694, guid: 812829f2c4166374790d3daaf5bf0113, type: 3}
   rallyPoint: {fileID: 1475567439251086532}
   towerButton: {fileID: 8830934916808779486}

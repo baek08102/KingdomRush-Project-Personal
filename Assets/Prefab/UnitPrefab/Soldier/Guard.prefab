@@ -88,3 +88,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 054da2ccdf86d234398d4979f9645ea4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuardSoldier
+  data: {fileID: 11400000, guid: c22179ac44f8d9342833c199df986ab7, type: 2}
+  detectionRange: 1.6666667
+  combatSpacing: 0.23148148

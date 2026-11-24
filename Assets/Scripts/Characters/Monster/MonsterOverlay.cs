@@ -10,6 +10,8 @@ public class MonsterOverlay : MonoBehaviour
     [SerializeField] private MonsterSpawner spawner;
     [SerializeField] private SplineComputer route;
 
+    internal Camera WorldCamera => worldCamera;
+
     private readonly List<(SpriteRenderer source, Image view)> views = new();
     private Canvas canvas;
 

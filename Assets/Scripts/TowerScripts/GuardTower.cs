@@ -8,7 +8,9 @@ using UnityEngine.UI;
 public class GuardTower : MonoBehaviour
 {
     [Header("병영 데이터")]
-    [SerializeField] private GuardsSoldierData soldierData;
+    [SerializeField, Min(0)] private int buildCost = 70;
+    [SerializeField, Range(1, 6)] private int soldierCount = 3;
+    [SerializeField, Min(0.1f)] private float respawnSeconds = 10f;
 
     [Header("프리팹 및 집결 위치")]
     [SerializeField] private GuardSoldier soldierPrefab;
@@ -22,8 +24,7 @@ public class GuardTower : MonoBehaviour
     [SerializeField, Min(1f)] private float movementRadius = 300f;
     [SerializeField, Min(0f)] private float formationRadius = 32f;
 
-    [Header("몬스터 탐색")]
-    [SerializeField] private string monsterTag = "Monster";
+    [Header("디버그")]
     [SerializeField] private bool showDebugLog = true;
 
     private RectTransform soldierParent;
@@ -37,11 +38,23 @@ public class GuardTower : MonoBehaviour
     private RectTransform rangeIndicator;
     private RectTransform invalidIndicator;
     private float invalidIndicatorUntil;
+    private Camera worldCamera;
+    private float worldUnitsPerCanvasUnit;
 
-    private float MovementRadius => Mathf.Max(1f, movementRadius);
-    private float FormationRadius => Mathf.Clamp(formationRadius, 0f, MovementRadius);
-    public Vector2 Center => soldierParent.InverseTransformPoint(transform.position);
-    public Vector2 RallyPosition => soldierParent.InverseTransformPoint(rallyPoint.position);
+    private float MovementRadius => ToWorldUnits(Mathf.Max(1f, movementRadius));
+    private float FormationRadius => Mathf.Clamp(ToWorldUnits(formationRadius), 0f, MovementRadius);
+    public Vector2 Center { get; private set; }
+    public Vector2 RallyPosition { get; private set; }
+    public int BuildCost => buildCost;
+
+    internal float ToWorldUnits(float canvasUnits) => canvasUnits * worldUnitsPerCanvasUnit;
+    internal Vector3 GetVisualPosition(Vector3 worldPosition)
+    {
+        Vector2 screen = worldCamera.WorldToScreenPoint(worldPosition);
+        RectTransformUtility.ScreenPointToWorldPointInRectangle(
+            soldierParent, screen, canvasCamera, out Vector3 uiPosition);
+        return uiPosition;
+    }
 
     public bool IsInMovementRange(Vector2 position)
     {
@@ -64,9 +77,9 @@ public class GuardTower : MonoBehaviour
 
     private void Start()
     {
-        if (soldierData == null || soldierPrefab == null || rallyPoint == null)
+        if (soldierPrefab == null || soldierPrefab.data == null || rallyPoint == null)
         {
-            Debug.LogError("[GuardTower] Soldier Data / Soldier Prefab / Rally Point를 연결하세요.", this);
+            Debug.LogError("[GuardTower] Soldier Prefab, 해당 프리팹의 Data, Rally Point를 연결하세요.", this);
             enabled = false;
             return;
         }
@@ -83,14 +96,31 @@ public class GuardTower : MonoBehaviour
         soldierParent = (RectTransform)canvas.rootCanvas.transform;
         canvasCamera = canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay
             ? null : canvas.rootCanvas.worldCamera;
+
+        MonsterOverlay battlefield = FindFirstObjectByType<MonsterOverlay>();
+        worldCamera = battlefield != null && battlefield.WorldCamera != null
+            ? battlefield.WorldCamera : Camera.main;
+        if (worldCamera == null || !worldCamera.orthographic ||
+            !TryScreenToWorld(RectTransformUtility.WorldToScreenPoint(canvasCamera, transform.position), out Vector2 center) ||
+            !TryScreenToWorld(RectTransformUtility.WorldToScreenPoint(canvasCamera, rallyPoint.position), out Vector2 initialRally))
+        {
+            Debug.LogError("[GuardTower] 전장 XY 평면을 보는 직교 카메라를 연결하세요.", this);
+            enabled = false;
+            return;
+        }
+
+        CanvasScaler scaler = canvas.rootCanvas.GetComponent<CanvasScaler>();
+        float referenceHeight = scaler != null ? scaler.referenceResolution.y : soldierParent.rect.height;
+        Center = center;
+        worldUnitsPerCanvasUnit = 2f * worldCamera.orthographicSize / Mathf.Max(1f, referenceHeight);
         if (towerButton != null) towerButton.onClick.AddListener(ToggleTowerRing);
         if (rallyButton != null) rallyButton.onClick.AddListener(BeginRallyPlacement);
 
-        int count = Mathf.Max(1, soldierData.soldierCount);
+        int count = Mathf.Max(1, soldierCount);
         soldiers = new GuardSoldier[count];
         respawnCoroutines = new Coroutine[count];
         initialized = true;
-        SetRallyPosition(ClampToMovementRange(RallyPosition));
+        SetRallyPosition(ClampToMovementRange(initialRally));
 
         for (int i = 0; i < count; i++)
             SpawnSoldier(i);
@@ -147,7 +177,8 @@ public class GuardTower : MonoBehaviour
                 soldierParent, screenPosition, canvasCamera, out Vector2 localPoint))
             return;
 
-        if (!soldierParent.rect.Contains(localPoint) || !IsInMovementRange(localPoint))
+        if (!soldierParent.rect.Contains(localPoint) ||
+            !TryScreenToWorld(screenPosition, out Vector2 worldPoint) || !IsInMovementRange(worldPoint))
         {
             if (invalidIndicator != null)
             {
@@ -158,14 +189,28 @@ public class GuardTower : MonoBehaviour
             return;
         }
 
-        SetRallyPosition(localPoint);
+        SetRallyPosition(worldPoint);
+        foreach (GuardSoldier soldier in soldiers)
+        {
+            if (soldier != null)
+                soldier.MoveToFormation();
+        }
         EndRallyPlacement();
     }
 
-    private void SetRallyPosition(Vector2 localPoint)
+    private bool TryScreenToWorld(Vector2 screen, out Vector2 position)
     {
-        Vector3 canvasPosition = soldierParent.InverseTransformPoint(rallyPoint.position);
-        rallyPoint.position = soldierParent.TransformPoint(new Vector3(localPoint.x, localPoint.y, canvasPosition.z));
+        Ray ray = worldCamera.ScreenPointToRay(screen);
+        var battlefieldPlane = new Plane(Vector3.forward, Vector3.zero);
+        bool intersects = battlefieldPlane.Raycast(ray, out float distance);
+        position = intersects ? (Vector2)ray.GetPoint(distance) : Vector2.zero;
+        return intersects;
+    }
+
+    private void SetRallyPosition(Vector2 worldPoint)
+    {
+        RallyPosition = worldPoint;
+        rallyPoint.position = GetVisualPosition(worldPoint);
     }
 
     private void EndRallyPlacement()
@@ -177,8 +222,13 @@ public class GuardTower : MonoBehaviour
 
     private void RefreshRangeIndicator()
     {
-        rangeIndicator.anchoredPosition = Center;
-        rangeIndicator.sizeDelta = Vector2.one * (2f * MovementRadius);
+        Vector2 center = Center;
+        Vector2 localCenter = soldierParent.InverseTransformPoint(GetVisualPosition(center));
+        Vector2 localEdge = soldierParent.InverseTransformPoint(
+            GetVisualPosition(center + Vector2.one * MovementRadius));
+        Vector2 radius = localEdge - localCenter;
+        rangeIndicator.anchoredPosition = localCenter;
+        rangeIndicator.sizeDelta = 2f * new Vector2(Mathf.Abs(radius.x), Mathf.Abs(radius.y));
     }
 
     private void CreateRallyOverlay()
@@ -234,9 +284,7 @@ public class GuardTower : MonoBehaviour
         float angle = Mathf.PI * 0.5f - 2f * Mathf.PI * index / soldiers.Length;
         Vector2 offset = soldiers.Length == 1 ? Vector2.zero :
             new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * FormationRadius;
-        soldier.Initialize(
-            soldierData, soldierData.militia,
-            soldierParent, this, offset, monsterTag, showDebugLog);
+        soldier.Initialize(soldierParent, this, offset, showDebugLog);
 
         if (showDebugLog)
             Debug.Log($"[GuardTower] {soldier.name} 소환 (Militia)", this);
@@ -259,8 +307,7 @@ public class GuardTower : MonoBehaviour
 
     private IEnumerator CoRespawn(int index)
     {
-        float seconds = soldierData.respawnSeconds;
-        seconds = Mathf.Max(0.1f, seconds);
+        float seconds = Mathf.Max(0.1f, respawnSeconds);
 
         if (showDebugLog)
             Debug.Log($"[GuardTower] 병사 {index + 1} 사망 → {seconds:0.#}초 후 충원", this);

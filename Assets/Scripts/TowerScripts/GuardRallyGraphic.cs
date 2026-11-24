@@ -11,8 +11,8 @@ public sealed class GuardRallyGraphic : MaskableGraphic
         mesh.Clear();
         Rect rect = rectTransform.rect;
         Vector2 center = rect.center;
-        float radius = Mathf.Min(rect.width, rect.height) * 0.5f;
-        float innerRadius = Mathf.Max(0f, radius - 1.5f);
+        Vector2 radius = rect.size * 0.5f;
+        Vector2 innerRadius = Vector2.Max(Vector2.zero, radius - Vector2.one * 1.5f);
         Color fill = new Color(color.r, color.g, color.b, color.a * 0.25f);
 
         mesh.AddVert(center, fill, Vector2.zero);

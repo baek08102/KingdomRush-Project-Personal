@@ -18,10 +18,12 @@ public abstract class Units : MonoBehaviour, IDamageable
     public int Health { get; private set; }
     public bool isDead => CurrentState == State.Die;
     public State CurrentState { get; private set; }
+    public virtual Vector3 WorldPosition => transform.position;
 
     protected Units Opponent { get; private set; }
     protected bool HasMoveOrder { get; private set; }
     protected float MoveSpeed => data != null ? data.moveSpeed : 0f;
+    private float AttackInterval => data != null && data.atkSpeed > 0f ? 1f / data.atkSpeed : 0f;
     protected abstract State UnengagedState { get; }
 
     private float nextAttackTime;
@@ -43,11 +45,19 @@ public abstract class Units : MonoBehaviour, IDamageable
     {
         if (isDead) return;
 
+        if (Opponent != null && !CanKeepOpponent(Opponent))
+        {
+            ReleaseOpponent();
+            ChangeState(UnengagedState);
+        }
+
         if (CurrentState == State.Attack)
             TickAttack();
         else
             TickMovement();
     }
+
+    protected virtual bool CanKeepOpponent(Units opponent) => true;
 
     public virtual void OnDamage(int damage, TowerDamageType damageType)
     {
@@ -148,8 +158,8 @@ public abstract class Units : MonoBehaviour, IDamageable
         if (CurrentState == next || isDead) return;
 
         CurrentState = next;
-        if (next == State.Attack && data != null && data.atkSpeed > 0f)
-            nextAttackTime = Time.time + 1f / data.atkSpeed;
+        if (next == State.Attack && AttackInterval > 0f)
+            nextAttackTime = Time.time + AttackInterval;
 
         OnStateChanged(next);
     }
@@ -159,12 +169,13 @@ public abstract class Units : MonoBehaviour, IDamageable
 
     private void TickAttack()
     {
-        if (data == null || data.atkSpeed <= 0f || Time.time < nextAttackTime ||
+        float interval = AttackInterval;
+        if (interval <= 0f || Time.time < nextAttackTime ||
             Opponent == null || Opponent.CurrentState != State.Attack)
             return;
 
-        nextAttackTime = Time.time + 1f / data.atkSpeed;
-        int damage = Random.Range(data.atkMin, data.atkMax + 1);
+        nextAttackTime = Time.time + interval;
+        int damage = Random.Range(Mathf.Min(data.atkMin, data.atkMax), Mathf.Max(data.atkMin, data.atkMax) + 1);
         Opponent.OnDamage(damage, TowerDamageType.Physical);
     }
 }
