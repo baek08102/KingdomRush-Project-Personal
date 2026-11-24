@@ -18,6 +18,7 @@ public abstract class Units : MonoBehaviour, IDamageable
     public int Health { get; private set; }
     public bool isDead => CurrentState == State.Die;
     public State CurrentState { get; private set; }
+    public virtual Vector3 WorldPosition => transform.position;
 
     protected Units Opponent { get; private set; }
     protected bool HasMoveOrder { get; private set; }

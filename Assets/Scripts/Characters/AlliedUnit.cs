@@ -33,7 +33,7 @@ public class AlliedUnit : Units
             if (!HandleStateEvent(StateEvent.OpponentFound, target)) return;
         }
 
-        Vector2 formationPosition = (Vector2)Opponent.transform.position - Vector2.right * combatSpacing;
+        Vector2 formationPosition = (Vector2)Opponent.WorldPosition - Vector2.right * combatSpacing;
         if (MoveTowards(formationPosition))
             HandleStateEvent(StateEvent.FormationReached);
     }
