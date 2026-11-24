@@ -1,5 +1,80 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5521537536887193686
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2311528906574926150}
+  - component: {fileID: 7751923711991830431}
+  - component: {fileID: 7655204406936239097}
+  m_Layer: 5
+  m_Name: RallyPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2311528906574926150
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5521537536887193686}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5821046532382037770}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -177, y: 48}
+  m_SizeDelta: {x: 100, y: 45}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &7751923711991830431
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5521537536887193686}
+  m_CullTransparentMesh: 1
+--- !u!114 &7655204406936239097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5521537536887193686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 45f777fed45b472439f3013e92181163, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &6878829494611850695
 GameObject:
   m_ObjectHideFlags: 0
@@ -138,11 +213,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 455679951130583113, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
       propertyPath: m_Name
-      value: BarracksTower
-      objectReference: {fileID: 0}
-    - target: {fileID: 3927574135648279042, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 131
+      value: GuardTower
       objectReference: {fileID: 0}
     - target: {fileID: 3927574135648279042, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -152,46 +223,91 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3927574135648279042, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 131
+      objectReference: {fileID: 0}
     - target: {fileID: 5190330300034656728, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7551751071297483138, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8048031003582037683, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8048031003582037683, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
-      propertyPath: towerType
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8048031003582037683, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
-      propertyPath: showAttackRange
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 8830934916808779486, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
       propertyPath: m_SpriteState.m_PressedSprite
-      value: 
+      value:
       objectReference: {fileID: 21300000, guid: d6f3890383ff4ab981ca6abd8c5e1e3f, type: 3}
     - target: {fileID: 8830934916808779486, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
       propertyPath: m_SpriteState.m_SelectedSprite
-      value: 
+      value:
       objectReference: {fileID: 21300000, guid: d6f3890383ff4ab981ca6abd8c5e1e3f, type: 3}
     - target: {fileID: 8830934916808779486, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
       propertyPath: m_SpriteState.m_HighlightedSprite
-      value: 
+      value:
       objectReference: {fileID: 21300000, guid: d6f3890383ff4ab981ca6abd8c5e1e3f, type: 3}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedComponents:
+    - {fileID: 8048031003582037683, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+    m_RemovedGameObjects:
+    - {fileID: 4169569292082787945, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 5190330300034656728, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2311528906574926150}
     - targetCorrespondingSourceObject: {fileID: 8825754330648164898, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4405450024666242587}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 455679951130583113, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -4556851589977007258}
   m_SourcePrefab: {fileID: 100100000, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+--- !u!1 &2206101439053455003 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 455679951130583113, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+  m_PrefabInstance: {fileID: 1787721323139940050}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-4556851589977007258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2206101439053455003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5597bf01bb346d4095f2e17552bd852, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardTower
+  soldierData: {fileID: 11400000, guid: c22179ac44f8d9342833c199df986ab7, type: 2}
+  soldierPrefab: {fileID: 6957803768519584694, guid: 812829f2c4166374790d3daaf5bf0113, type: 3}
+  rallyPoint: {fileID: 2311528906574926150}
+  towerButton: {fileID: 7080375044464875532}
+  towerRing: {fileID: 4503451401294462616}
+  rallyButton: {fileID: 8704960107904695563}
+  invalidRallySprite: {fileID: 21300000, guid: dc923ffa845c42ca83a3123fe14c251a, type: 3}
+  movementRadius: 220
+  formationRadius: 22.2
+  monsterTag: Monster
+  showDebugLog: 1
+--- !u!1 &4503451401294462616 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2787792088023007306, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+  m_PrefabInstance: {fileID: 1787721323139940050}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &5821046532382037770 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5190330300034656728, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+  m_PrefabInstance: {fileID: 1787721323139940050}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7080375044464875532 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8830934916808779486, guid: 46da703be44441147a28ca6a85a18c17, type: 3}
+  m_PrefabInstance: {fileID: 1787721323139940050}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &7112349155934307568 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8825754330648164898, guid: 46da703be44441147a28ca6a85a18c17, type: 3}

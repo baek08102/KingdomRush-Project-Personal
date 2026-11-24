@@ -3,7 +3,7 @@ public enum TowerType
     Arrow,
     Magic,
     Bomb,
-    Barracks
+    Guard
 }
 
 public enum TowerDamageType
