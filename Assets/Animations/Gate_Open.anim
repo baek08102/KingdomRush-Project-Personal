@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: GoblinWalk
+  m_Name: Gate_Open
   serializedVersion: 7
   m_Legacy: 0
   m_Compressed: 0
@@ -21,23 +21,21 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 2570984922913537836, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - time: 0
-      value: {fileID: -1029939735397219607, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - time: 0.083333336
-      value: {fileID: -1360674520689474247, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - time: 0.16666667
-      value: {fileID: -4241478027569912865, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - time: 0.25
-      value: {fileID: 8508483914067608784, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - time: 0.33333334
-      value: {fileID: -6186024259619204410, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
+      value: {fileID: 1666217776199110746, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
+    - time: 0.016666668
+      value: {fileID: 7636291779937504704, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
+    - time: 0.033333335
+      value: {fileID: -6420788093813401548, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
+    - time: 0.05
+      value: {fileID: -1491347296292837072, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
+    - time: 0.06666667
+      value: {fileID: 8700636105159323025, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
     attribute: m_Sprite
     path: 
-    classID: 212
-    script: {fileID: 0}
+    classID: 114
+    script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
     flags: 2
-  m_SampleRate: 12
+  m_SampleRate: 60
   m_WrapMode: 0
   m_Bounds:
     m_Center: {x: 0, y: 0, z: 0}
@@ -46,26 +44,25 @@ AnimationClip:
     genericBindings:
     - serializedVersion: 2
       path: 0
-      attribute: 0
-      script: {fileID: 0}
-      typeID: 212
-      customType: 23
+      attribute: 2015549526
+      script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+      typeID: 114
+      customType: 0
       isPPtrCurve: 1
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 2570984922913537836, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - {fileID: -1029939735397219607, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - {fileID: -1360674520689474247, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - {fileID: -4241478027569912865, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - {fileID: 8508483914067608784, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
-    - {fileID: -6186024259619204410, guid: cc853a4d3f74c3845a47cf2762b4d988, type: 3}
+    - {fileID: 1666217776199110746, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
+    - {fileID: 7636291779937504704, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
+    - {fileID: -6420788093813401548, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
+    - {fileID: -1491347296292837072, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
+    - {fileID: 8700636105159323025, guid: 23104b219ca812d41b8ef31db1b85f57, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.4166667
+    m_StopTime: 0.083333336
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
