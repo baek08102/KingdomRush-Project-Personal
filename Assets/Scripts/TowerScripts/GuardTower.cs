@@ -199,6 +199,12 @@ public class GuardTower : MonoBehaviour
             return;
 
         Vector3 position = ray.GetPoint(distance);
+        if (TryGetComponent(out Collider2D towerHitbox) && towerHitbox.OverlapPoint(position))
+        {
+            EndRallyPlacement();
+            return;
+        }
+
         if (!CanDeployAt(position))
         {
             if (worldInvalidRally != null)

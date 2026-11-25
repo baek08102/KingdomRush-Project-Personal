@@ -10,9 +10,6 @@ public sealed class TowerBuildPoint : MonoBehaviour
     [SerializeField] private GameObject bombPrefab;
     [SerializeField] private GameObject guardPrefab;
     [SerializeField] private Transform buildPoint;
-    [SerializeField] private Sprite towerActionButtonSprite;
-    [SerializeField] private Sprite towerActionRingSprite;
-    [SerializeField] private Sprite rallyActionIcon;
 
     private GameObject currentTower;
     private GameObject pendingTowerPrefab;
@@ -46,11 +43,6 @@ public sealed class TowerBuildPoint : MonoBehaviour
 
         Transform anchor = buildPoint != null ? buildPoint : transform;
         currentTower = Instantiate(pendingTowerPrefab, anchor.position, anchor.rotation);
-        var attack = currentTower.GetComponent<AttackTower>();
-        var guard = currentTower.GetComponent<GuardTower>();
-        if (attack != null || guard != null)
-            currentTower.AddComponent<TowerActionMenu>().Initialize(
-                towerActionButtonSprite, towerActionRingSprite, rallyActionIcon, attack, guard);
         pendingTowerPrefab = null;
         constructionVisual.SetActive(false);
     }
