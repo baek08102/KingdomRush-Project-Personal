@@ -64,12 +64,6 @@ public class GuardTower : MonoBehaviour
         return (position - Center).sqrMagnitude <= MovementRadius * MovementRadius;
     }
 
-    public Vector2 ClampToMovementRange(Vector2 position)
-    {
-        Vector2 center = Center;
-        return center + Vector2.ClampMagnitude(position - center, MovementRadius);
-    }
-
     public Vector2 GetFormationPosition(Vector2 offset) => RallyPosition + offset;
     internal bool IsOnRoad(Vector2 position) => road != null && road.Contains(position);
 

@@ -8,15 +8,14 @@ public class MonsterUnit : Units
 {
     private static readonly List<MonsterUnit> ActiveMonsters = new();
     internal static IReadOnlyList<MonsterUnit> ActiveUnits => ActiveMonsters;
-    private static readonly int WalkTrigger = Animator.StringToHash("Walk");
-    private static readonly int IdleTrigger = Animator.StringToHash("Idle");
     private static readonly int AttackTrigger = Animator.StringToHash("Attack");
+    private static readonly int IsMovingParameter = Animator.StringToHash("IsMoving");
     private static readonly int IsDeadParameter = Animator.StringToHash("IsDead");
 
     private SplineComputer route;
     private SplineFollower follower;
     private Animator animator;
-    SpriteRenderer objRenderer;
+    private GuardRallyRoad road;
     private float lateralOffset;
     private bool routeActive;
 
@@ -30,7 +29,7 @@ public class MonsterUnit : Units
 
         follower = GetComponent<SplineFollower>();
         follower.onEndReached += OnRouteEnd;
-        objRenderer = GetComponent<SpriteRenderer>();
+        road = FindFirstObjectByType<GuardRallyRoad>();
         ActiveMonsters.Add(this);
         ApplyRoute();
     }
@@ -47,18 +46,6 @@ public class MonsterUnit : Units
         base.OnDisable();
     }
 
-    private void LateUpdate()
-    {
-        if (!follower.follow) return;
-
-        float forward = follower.result.forward.x;
-        if (Mathf.Abs(forward) <= 0.01f) return;
-
-        bool faceLeft = forward < 0f;
-        if (objRenderer.flipX != faceLeft)
-            objRenderer.flipX = faceLeft;
-    }
-
     public void InitializeRoute(SplineComputer spline, float offset)
     {
         route = spline;
@@ -66,21 +53,23 @@ public class MonsterUnit : Units
         if (isActiveAndEnabled) ApplyRoute();
     }
 
-    internal static MonsterUnit FindClosestAvailable(Vector2 position, float range,
-        System.Predicate<MonsterUnit> canEngage = null)
+    internal static MonsterUnit FindClosestAvailable(Vector2 position, float range)
     {
         MonsterUnit closest = null;
         float closestDistanceSquared = range * range;
 
         foreach (MonsterUnit monster in ActiveMonsters)
         {
-            if (!monster.routeActive || monster.CurrentState != State.Move || monster.Opponent != null ||
-                (canEngage != null && !canEngage(monster)))
+            if (!monster.routeActive || monster.CurrentState != State.Move || monster.Opponent != null)
                 continue;
 
-            float distanceSquared = ((Vector2)monster.WorldPosition - position).sqrMagnitude;
+            Vector2 monsterPosition = monster.WorldPosition;
+            float distanceSquared = (monsterPosition - position).sqrMagnitude;
             if (distanceSquared > closestDistanceSquared ||
                 (closest != null && distanceSquared == closestDistanceSquared))
+                continue;
+
+            if (monster.road == null || !monster.road.Contains(monsterPosition))
                 continue;
 
             closest = monster;
@@ -96,28 +85,24 @@ public class MonsterUnit : Units
         ApplyAnimation(state);
     }
 
+    protected override void OnAttackPerformed()
+    {
+        if (animator != null && animator.runtimeAnimatorController != null)
+            animator.SetTrigger(AttackTrigger);
+    }
+
     private void ApplyAnimation(State state)
     {
         if (animator == null || animator.runtimeAnimatorController == null) return;
 
-        animator.ResetTrigger(WalkTrigger);
-        animator.ResetTrigger(IdleTrigger);
-        animator.ResetTrigger(AttackTrigger);
+        animator.SetBool(IsMovingParameter, state == State.Move && routeActive);
         animator.SetBool(IsDeadParameter, state == State.Die);
 
         if (state == State.Die)
         {
+            animator.ResetTrigger(AttackTrigger);
             animator.speed = 0f;
-            return;
         }
-
-        int trigger = state switch
-        {
-            State.Move when routeActive => WalkTrigger,
-            State.Attack => AttackTrigger,
-            _ => IdleTrigger,
-        };
-        animator.SetTrigger(trigger);
     }
 
     private void ApplyRoute()
@@ -140,6 +125,7 @@ public class MonsterUnit : Units
         follower.preserveUniformSpeedWithOffset = true;
         follower.RebuildImmediate();
         follower.SetPercent(0.0);
+        ResetFacingPosition();
         follower.follow = CurrentState == State.Move;
     }
 
