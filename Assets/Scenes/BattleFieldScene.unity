@@ -2986,7 +2986,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterSpawner
   monsterPrefab:
-  - {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
+  - {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
   route: {fileID: 1715510222}
   laneSpacing: 0.28
 --- !u!114 &1715510222
