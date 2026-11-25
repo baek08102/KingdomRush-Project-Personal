@@ -15,6 +15,7 @@ public abstract class Units : MonoBehaviour, IDamageable
     public MonsterData data;
 
     public int Health { get; private set; }
+    public int MaxHealth { get; private set; }
     public bool isDead => CurrentState == State.Die;
     public State CurrentState { get; private set; }
     public virtual Vector3 WorldPosition => transform.position;
@@ -31,6 +32,8 @@ public abstract class Units : MonoBehaviour, IDamageable
     public virtual void OnEnable()
     {
         Health = data != null ? data.health : startingHealth;
+        Health = MaxHealth;
+        
         HasMoveOrder = false;
         CurrentState = UnengagedState;
     }

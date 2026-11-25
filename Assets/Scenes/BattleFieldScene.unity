@@ -1150,7 +1150,7 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 1, b: 0, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_PressedColor: {r: 1, g: 0.58431375, b: 0, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
@@ -1663,7 +1663,7 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 1, b: 0, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_PressedColor: {r: 1, g: 0.5820617, b: 0, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
@@ -2029,7 +2029,7 @@ MonoBehaviour:
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_PressedColor: {r: 1, g: 0.58431375, b: 0, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
@@ -3866,7 +3866,6 @@ MonoBehaviour:
   monsterPrefab:
   - {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
   route: {fileID: 980000003}
-  overlay: {fileID: 980000008}
   laneSpacing: 0.28
 --- !u!1 &980000005
 GameObject:
@@ -3940,9 +3939,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d7db359f61d40259ff8dac1a74f0d92, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterOverlay
-  worldCamera: {fileID: 217045434}
-  spawner: {fileID: 980000004}
-  field: {fileID: 1495775874}
 --- !u!1 &1043648910
 GameObject:
   m_ObjectHideFlags: 0
