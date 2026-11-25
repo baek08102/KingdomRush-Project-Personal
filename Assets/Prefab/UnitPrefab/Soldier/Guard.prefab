@@ -106,7 +106,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuardSoldier
   data: {fileID: 11400000, guid: c22179ac44f8d9342833c199df986ab7, type: 2}
-  detectionRange: 1.6666667
+  detectionRange: 0.6
   combatSpacing: 0.23148148
 --- !u!95 &-1008505949455287376
 Animator:

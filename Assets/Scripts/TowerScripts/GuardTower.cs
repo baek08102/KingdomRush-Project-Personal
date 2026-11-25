@@ -41,15 +41,10 @@ public class GuardTower : MonoBehaviour
     internal static bool BlocksWorldBuildInput =>
         activeWorldRally != null || worldRallyInputFrame == Time.frameCount;
 
+    // 랠리포인트 지정만 사거리 안으로, 실제 병사 이동은 해당 사거리 밖까지 이루어질 수 있음
     public bool IsInMovementRange(Vector2 position)
     {
         return (position - Center).sqrMagnitude <= MovementRadius * MovementRadius;
-    }
-
-    public Vector2 ClampToMovementRange(Vector2 position)
-    {
-        Vector2 center = Center;
-        return center + Vector2.ClampMagnitude(position - center, MovementRadius);
     }
 
     public Vector2 GetFormationPosition(Vector2 offset) => RallyPosition + offset;
