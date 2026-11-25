@@ -21,7 +21,5 @@ MonoBehaviour:
   bulletPrefab: {fileID: 110003, guid: f5a0d3b7d59a4f0897a08bf85f49fc6b, type: 3}
   bulletSpeed: 6.5
   blastRadius: 0
-  upgradeDamageMultiplier: 1.5
-  upgradeRangeMultiplier: 1.15
   damageType: 1
   canAttackFlying: 1

@@ -43,10 +43,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f5832c7a1c14888a5adf23537a02b4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerBullet
   visual: {fileID: 110006}
-  arcHeight: 0
+  arcHeight: 1.5
+  trackTargetAlongArc: 1
   impactSprite: {fileID: 0}
 --- !u!1 &110004
 GameObject:
@@ -74,7 +75,7 @@ Transform:
   m_GameObject: {fileID: 110004}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.036, y: -0.1744, z: 0}
+  m_LocalPosition: {x: -0.257, y: -0.18, z: 0}
   m_LocalScale: {x: 0.218, y: 0.218, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 // 화살, 마법, 폭탄 타워의 월드 사거리와 공격을 관리한다.
@@ -18,16 +17,6 @@ public class AttackTower : MonoBehaviour
     [SerializeField] private bool showDebugLog = true;
 
     private Coroutine attackCoroutine;
-    private bool upgraded;
-    internal bool CanUpgrade => towerData != null && !upgraded;
-
-    internal void Upgrade()
-    {
-        if (!CanUpgrade) return;
-
-        upgraded = true;
-        UpdateAttackRangeVisual();
-    }
 
     private void OnEnable()
     {
@@ -100,7 +89,7 @@ public class AttackTower : MonoBehaviour
 
         while (true)
         {
-            GameObject target = FindTarget();
+            MonsterUnit target = FindTarget();
 
             if (target != null)
             {
@@ -114,20 +103,22 @@ public class AttackTower : MonoBehaviour
         }
     }
 
-    private float WorldAttackRadius => Mathf.Max(0f, towerData.attackRange) *
-        (upgraded ? Mathf.Max(1f, towerData.upgradeRangeMultiplier) : 1f);
+    private float WorldAttackRadius => Mathf.Max(0f, towerData.attackRange);
 
-    private GameObject FindTarget()
+    private MonsterUnit FindTarget()
     {
-        GameObject nearest = null;
+        MonsterUnit nearest = null;
         Vector2 towerPosition = transform.position;
         float nearestDistance = WorldAttackRadius * WorldAttackRadius;
         if (nearestDistance <= 0f)
             return null;
 
-        foreach (GameObject target in FindDamageableTargets())
+        foreach (MonsterUnit target in MonsterUnit.ActiveUnits)
         {
-            Vector2 position = GetTargetPosition(target);
+            if (!CanDamageTarget(target))
+                continue;
+
+            Vector2 position = target.WorldPosition;
             float distance = (position - towerPosition).sqrMagnitude;
             if (distance > nearestDistance)
                 continue;
@@ -138,33 +129,8 @@ public class AttackTower : MonoBehaviour
         return nearest;
     }
 
-    internal static IEnumerable<GameObject> FindDamageableTargets()
-    {
-        foreach (MonsterUnit monster in FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None))
-        {
-            if (monster.isActiveAndEnabled && !monster.isDead)
-                yield return monster.gameObject;
-        }
-
-        foreach (GameObject taggedMonster in GameObject.FindGameObjectsWithTag("Monster"))
-        {
-            if (!taggedMonster.TryGetComponent<MonsterUnit>(out _) && CanDamageTarget(taggedMonster))
-                yield return taggedMonster;
-        }
-    }
-
-    internal static bool CanDamageTarget(GameObject target)
-    {
-        if (target == null || !target.activeInHierarchy)
-            return false;
-
-        return target.TryGetComponent<Units>(out var unit)
-            ? unit.isActiveAndEnabled && !unit.isDead
-            : target.TryGetComponent<IDamageable>(out _);
-    }
-
-    internal static Vector2 GetTargetPosition(GameObject target) =>
-        target.TryGetComponent<Units>(out var unit) ? unit.WorldPosition : target.transform.position;
+    internal static bool CanDamageTarget(MonsterUnit target) =>
+        target != null && target.isActiveAndEnabled && !target.isDead;
 
     internal static void FitWorldSprite(SpriteRenderer renderer, Vector2 size)
     {
@@ -181,12 +147,11 @@ public class AttackTower : MonoBehaviour
             visual.localScale = localScale;
     }
 
-    private void Attack(GameObject target)
+    private void Attack(MonsterUnit target)
     {
         int min = Mathf.Min(towerData.minDamage, towerData.maxDamage);
         int max = Mathf.Max(towerData.minDamage, towerData.maxDamage);
-        float multiplier = upgraded ? Mathf.Max(1f, towerData.upgradeDamageMultiplier) : 1f;
-        int damage = Mathf.RoundToInt(Random.Range(min, max + 1) * multiplier);
+        int damage = Random.Range(min, max + 1);
         if (!CanDamageTarget(target) || towerData.bulletPrefab == null)
             return;
 

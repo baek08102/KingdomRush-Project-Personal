@@ -43,10 +43,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f5832c7a1c14888a5adf23537a02b4d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerBullet
   visual: {fileID: 110006}
-  arcHeight: 0.68
+  arcHeight: 1
   impactSprite: {fileID: 1174874259790966418, guid: b1ff55d303d1678488968accc294b2b3, type: 3}
 --- !u!1 &110004
 GameObject:

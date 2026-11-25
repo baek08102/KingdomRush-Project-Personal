@@ -23,10 +23,6 @@ public class TowerData : ScriptableObject
     [Tooltip("월드 단위의 폭발 반지름. 0이면 단일 대상만 공격합니다.")]
     [Min(0f)] public float blastRadius;
 
-    [Header("업그레이드")]
-    [Min(1f)] public float upgradeDamageMultiplier = 1.5f;
-    [Min(1f)] public float upgradeRangeMultiplier = 1.15f;
-
     [Header("공격 속성")]
     public TowerDamageType damageType = TowerDamageType.Physical;
 

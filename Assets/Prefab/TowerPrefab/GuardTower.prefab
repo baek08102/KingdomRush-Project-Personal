@@ -54,8 +54,6 @@ MonoBehaviour:
   respawnSeconds: 10
   movementRadius: 2.037037
   formationRadius: 0.2055556
-  upgradeHealthMultiplier: 1.5
-  upgradeDamageMultiplier: 1.5
   soldierPrefab: {fileID: 6957803768519584694, guid: 812829f2c4166374790d3daaf5bf0113, type: 3}
   worldRange: {fileID: 710024}
   worldRally: {fileID: 710027}

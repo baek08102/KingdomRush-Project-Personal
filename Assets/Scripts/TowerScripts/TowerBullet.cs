@@ -1,12 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class TowerBullet : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer visual;
     [SerializeField, Min(0f)] private float arcHeight;
+    [SerializeField] private bool trackTargetAlongArc;
     [SerializeField] private Sprite impactSprite;
 
-    private GameObject target;
+    private MonsterUnit target;
     private Vector2 origin;
     private Vector2 destination;
     private float speed;
@@ -16,7 +18,7 @@ public sealed class TowerBullet : MonoBehaviour
     private int damage;
     private TowerDamageType damageType;
 
-    internal void Launch(GameObject selectedTarget, int hitDamage, TowerDamageType hitType,
+    internal void Launch(MonsterUnit selectedTarget, int hitDamage, TowerDamageType hitType,
         float worldSpeed, float radius)
     {
         target = selectedTarget;
@@ -25,12 +27,14 @@ public sealed class TowerBullet : MonoBehaviour
         speed = Mathf.Max(0.01f, worldSpeed);
         blastRadius = Mathf.Max(0f, radius);
         origin = transform.position;
-        destination = AttackTower.GetTargetPosition(target);
-        flightDuration = Mathf.Max(0.075f, Vector2.Distance(origin, destination) / speed);
+        destination = target.WorldPosition;
+        float minimumFlightDuration = arcHeight > 0f && trackTargetAlongArc ? 0.3f : 0.075f;
+        flightDuration = Mathf.Max(minimumFlightDuration, Vector2.Distance(origin, destination) / speed);
 
         if (arcHeight <= 0f)
             Face(destination - origin);
-
+        else if (trackTargetAlongArc)
+            Face(destination - origin + Vector2.up * (4f * arcHeight));
     }
 
     private void Update()
@@ -41,9 +45,20 @@ public sealed class TowerBullet : MonoBehaviour
         elapsed += Time.deltaTime;
         if (arcHeight > 0f)
         {
+            if (trackTargetAlongArc)
+            {
+                if (AttackTower.CanDamageTarget(target))
+                    destination = target.WorldPosition;
+                else
+                    target = null;
+            }
+
             float progress = Mathf.Clamp01(elapsed / flightDuration);
             Vector2 position = Vector2.Lerp(origin, destination, progress);
             position.y += 4f * arcHeight * progress * (1f - progress);
+            // 이번 프레임의 이동 벡터로 조준점 변경까지 회전에 반영한다.
+            if (trackTargetAlongArc)
+                Face(position - (Vector2)transform.position);
             SetPosition(position);
             if (progress >= 1f)
                 Impact();
@@ -58,7 +73,7 @@ public sealed class TowerBullet : MonoBehaviour
         }
 
         if (AttackTower.CanDamageTarget(target))
-            destination = AttackTower.GetTargetPosition(target);
+            destination = target.WorldPosition;
         else
             target = null;
 
@@ -76,16 +91,21 @@ public sealed class TowerBullet : MonoBehaviour
         if (blastRadius > 0f)
         {
             float radiusSquared = blastRadius * blastRadius;
-            foreach (GameObject enemy in AttackTower.FindDamageableTargets())
+            var hits = new List<MonsterUnit>();
+            foreach (MonsterUnit enemy in MonsterUnit.ActiveUnits)
             {
-                if ((AttackTower.GetTargetPosition(enemy) - destination).sqrMagnitude <= radiusSquared)
-                    ApplyDamage(enemy);
+                if (AttackTower.CanDamageTarget(enemy) &&
+                    ((Vector2)enemy.WorldPosition - destination).sqrMagnitude <= radiusSquared)
+                    hits.Add(enemy);
             }
+            // 피해로 비활성화된 몬스터는 등록 목록에서 빠질 수 있다.
+            foreach (MonsterUnit enemy in hits)
+                ApplyDamage(enemy);
         }
         else
         {
             if (arcHeight <= 0f || (AttackTower.CanDamageTarget(target) &&
-                (AttackTower.GetTargetPosition(target) - destination).sqrMagnitude <= 0.01f))
+                ((Vector2)target.WorldPosition - destination).sqrMagnitude <= 0.01f))
                 ApplyDamage(target);
         }
 
@@ -102,10 +122,10 @@ public sealed class TowerBullet : MonoBehaviour
         Destroy(gameObject, 0.18f);
     }
 
-    private void ApplyDamage(GameObject enemy)
+    private void ApplyDamage(MonsterUnit enemy)
     {
-        if (AttackTower.CanDamageTarget(enemy) && enemy.TryGetComponent<IDamageable>(out var damageable))
-            damageable.OnDamage(damage, damageType);
+        if (AttackTower.CanDamageTarget(enemy))
+            enemy.OnDamage(damage, damageType);
     }
 
     private void Face(Vector2 direction)

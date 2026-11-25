@@ -7,29 +7,20 @@ public sealed class TowerActionMenu : MonoBehaviour
     private static int blockedInputFrame = -1;
     private static int lastActionFrame = -1;
     private static readonly Vector2 ButtonSize = Vector2.one * 0.64f;
-    private static readonly Vector2[] ButtonPositions =
-    {
-        new(0f, 1.10f),
-        new(0f, -1.10f),
-        new(0.83f, -0.72f)
-    };
     private static readonly Color Gold = new(1f, 0.82f, 0.24f);
-    private const string UpgradeIcon = "\u2191";
 
-    private AttackTower attackTower;
     private GuardTower guardTower;
     private Transform menu;
-    private SpriteRenderer[] buttons;
-    private TextMesh upgradeLabel;
+    private Transform sellButton;
+    private Transform rallyButton;
     private int openedFrame;
 
     internal static bool BlocksBuildInput =>
         openMenu != null || blockedInputFrame == Time.frameCount;
 
     internal void Initialize(Sprite buttonSprite, Sprite ringSprite, Sprite rallyIcon,
-        AttackTower attack, GuardTower guard)
+        GuardTower guard)
     {
-        attackTower = attack;
         guardTower = guard;
         if (buttonSprite == null)
         {
@@ -59,28 +50,31 @@ public sealed class TowerActionMenu : MonoBehaviour
             AttackTower.FitWorldSprite(ring, Vector2.one * 2.25f);
         }
 
-        string[] actions = guardTower != null ? new[] { "UPGRADE", "SELL", "RALLY" } : new[] { "UPGRADE", "SELL" };
-        buttons = new SpriteRenderer[actions.Length];
-        for (int i = 0; i < actions.Length; i++)
-        {
-            Vector2 position = ButtonPositions[i];
-            SpriteRenderer background = CreateSprite(actions[i], menu, position, buttonSprite, 150);
-            AttackTower.FitWorldSprite(background, ButtonSize);
-            buttons[i] = background;
+        sellButton = CreateButton("SELL", new Vector2(0f, -1.10f), buttonSprite);
+        CreateLabel(sellButton.position, "$").transform.SetParent(menu, true);
 
-            if (i == 2 && rallyIcon != null)
+        if (guardTower != null)
+        {
+            Vector2 position = new(0.83f, -0.72f);
+            rallyButton = CreateButton("RALLY", position, buttonSprite);
+            if (rallyIcon != null)
             {
                 SpriteRenderer icon = CreateSprite("Rally Flag", menu, position, rallyIcon, 151);
                 AttackTower.FitWorldSprite(icon, new Vector2(0.28f, 0.37f));
-                continue;
             }
-
-            string symbol = i == 0 ? UpgradeIcon : i == 1 ? "$" : "R";
-            TextMesh label = CreateLabel(background.transform.position, symbol);
-            label.transform.SetParent(menu, true);
-            if (i == 0) upgradeLabel = label;
+            else
+            {
+                CreateLabel(rallyButton.position, "R").transform.SetParent(menu, true);
+            }
         }
         menu.gameObject.SetActive(false);
+    }
+
+    private Transform CreateButton(string title, Vector2 position, Sprite sprite)
+    {
+        SpriteRenderer background = CreateSprite(title, menu, position, sprite, 150);
+        AttackTower.FitWorldSprite(background, ButtonSize);
+        return background.transform;
     }
 
     private static SpriteRenderer CreateSprite(string title, Transform parent, Vector2 position,
@@ -108,19 +102,11 @@ public sealed class TowerActionMenu : MonoBehaviour
         var renderer = label.GetComponent<MeshRenderer>();
         renderer.sharedMaterial = label.font.material;
         renderer.sortingOrder = 151;
-        FitLabel(label);
-        return label;
-    }
-
-    private static void FitLabel(TextMesh label)
-    {
-        label.transform.localScale = Vector3.one;
-        Vector3 size = label.GetComponent<MeshRenderer>().bounds.size;
+        Vector3 size = renderer.bounds.size;
         if (size.x > 0f && size.y > 0f)
             label.transform.localScale = Vector3.one * Mathf.Min(0.42f / size.x, 0.34f / size.y);
+        return label;
     }
-
-    private bool CanUpgrade => attackTower != null ? attackTower.CanUpgrade : guardTower.CanUpgrade;
 
     private void OnMouseUpAsButton()
     {
@@ -137,9 +123,6 @@ public sealed class TowerActionMenu : MonoBehaviour
         openMenu = this;
         openedFrame = blockedInputFrame = Time.frameCount;
         menu.gameObject.SetActive(true);
-        buttons[0].color = CanUpgrade ? Color.white : Color.gray;
-        upgradeLabel.text = CanUpgrade ? UpgradeIcon : "MAX";
-        FitLabel(upgradeLabel);
     }
 
     private void Update()
@@ -165,38 +148,20 @@ public sealed class TowerActionMenu : MonoBehaviour
             return;
 
         Vector2 point = ray.GetPoint(distance);
-        for (int i = 0; i < buttons.Length; i++)
-        {
-            if (!new Rect((Vector2)buttons[i].transform.position - ButtonSize * 0.5f, ButtonSize).Contains(point))
-                continue;
-
-            SelectAction(i);
-            return;
-        }
+        bool sellSelected = ContainsPoint(sellButton, point);
+        bool rallySelected = ContainsPoint(rallyButton, point);
         Close();
-    }
-
-    private void SelectAction(int index)
-    {
-        if (index == 0 && !CanUpgrade)
+        if (!sellSelected && !rallySelected)
             return;
 
         lastActionFrame = Time.frameCount;
-        Close();
-        switch (index)
-        {
-            case 0:
-                if (attackTower != null) attackTower.Upgrade();
-                else guardTower.Upgrade();
-                break;
-            case 1:
-                Destroy(gameObject);
-                break;
-            case 2:
-                guardTower.BeginRallyPlacement();
-                break;
-        }
+        if (sellSelected) Destroy(gameObject);
+        else guardTower.BeginRallyPlacement();
     }
+
+    private static bool ContainsPoint(Transform button, Vector2 point) =>
+        button != null &&
+        new Rect((Vector2)button.position - ButtonSize * 0.5f, ButtonSize).Contains(point);
 
     private void Close()
     {
