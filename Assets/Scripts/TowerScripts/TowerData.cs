@@ -16,6 +16,13 @@ public class TowerData : ScriptableObject
     [Tooltip("월드 단위의 공격 반지름")]
     [Min(0f)] public float attackRange = 2.037037f;
 
+    [Header("투사체")]
+    public TowerBullet bulletPrefab;
+    [Tooltip("초당 이동하는 월드 거리")]
+    [Min(0.01f)] public float bulletSpeed = 7f;
+    [Tooltip("월드 단위의 폭발 반지름. 0이면 단일 대상만 공격합니다.")]
+    [Min(0f)] public float blastRadius;
+
     [Header("업그레이드")]
     [Min(1f)] public float upgradeDamageMultiplier = 1.5f;
     [Min(1f)] public float upgradeRangeMultiplier = 1.15f;

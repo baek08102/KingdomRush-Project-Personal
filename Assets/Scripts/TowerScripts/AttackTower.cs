@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 // 화살, 마법, 폭탄 타워의 월드 사거리와 공격을 관리한다.
@@ -7,6 +8,7 @@ public class AttackTower : MonoBehaviour
 {
     [Header("타워 데이터")]
     [SerializeField] private TowerData towerData;
+    [SerializeField] private Transform firePoint;
 
     [Header("공격 범위 디버그")]
     [SerializeField] private SpriteRenderer attackRangeRenderer;
@@ -47,6 +49,12 @@ public class AttackTower : MonoBehaviour
         {
             Debug.LogWarning("[AttackTower] Guard는 별도의 병사 소환 로직을 사용하세요.", this);
             enabled = false;
+            return;
+        }
+
+        if (towerData.bulletPrefab == null)
+        {
+            Debug.LogError("[AttackTower] Tower Data의 Bullet Prefab을 연결하세요.", this);
             return;
         }
 
@@ -117,40 +125,46 @@ public class AttackTower : MonoBehaviour
         if (nearestDistance <= 0f)
             return null;
 
-        foreach (MonsterUnit monster in FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None))
+        foreach (GameObject target in FindDamageableTargets())
         {
-            if (!monster.isActiveAndEnabled || monster.isDead)
-                continue;
-
-            Consider(monster.gameObject, monster.WorldPosition);
-        }
-        foreach (GameObject taggedMonster in GameObject.FindGameObjectsWithTag("Monster"))
-        {
-            if (taggedMonster.TryGetComponent<MonsterUnit>(out _))
-                continue;
-
-            if (taggedMonster.TryGetComponent<Units>(out var unit))
-            {
-                if (unit.isActiveAndEnabled && !unit.isDead)
-                    Consider(taggedMonster, unit.WorldPosition);
-            }
-            else if (taggedMonster.TryGetComponent<IDamageable>(out _))
-            {
-                Consider(taggedMonster, taggedMonster.transform.position);
-            }
-        }
-        return nearest;
-
-        void Consider(GameObject target, Vector2 position)
-        {
+            Vector2 position = GetTargetPosition(target);
             float distance = (position - towerPosition).sqrMagnitude;
             if (distance > nearestDistance)
-                return;
+                continue;
 
             nearestDistance = distance;
             nearest = target;
         }
+        return nearest;
     }
+
+    internal static IEnumerable<GameObject> FindDamageableTargets()
+    {
+        foreach (MonsterUnit monster in FindObjectsByType<MonsterUnit>(FindObjectsSortMode.None))
+        {
+            if (monster.isActiveAndEnabled && !monster.isDead)
+                yield return monster.gameObject;
+        }
+
+        foreach (GameObject taggedMonster in GameObject.FindGameObjectsWithTag("Monster"))
+        {
+            if (!taggedMonster.TryGetComponent<MonsterUnit>(out _) && CanDamageTarget(taggedMonster))
+                yield return taggedMonster;
+        }
+    }
+
+    internal static bool CanDamageTarget(GameObject target)
+    {
+        if (target == null || !target.activeInHierarchy)
+            return false;
+
+        return target.TryGetComponent<Units>(out var unit)
+            ? unit.isActiveAndEnabled && !unit.isDead
+            : target.TryGetComponent<IDamageable>(out _);
+    }
+
+    internal static Vector2 GetTargetPosition(GameObject target) =>
+        target.TryGetComponent<Units>(out var unit) ? unit.WorldPosition : target.transform.position;
 
     internal static void FitWorldSprite(SpriteRenderer renderer, Vector2 size)
     {
@@ -173,21 +187,22 @@ public class AttackTower : MonoBehaviour
         int max = Mathf.Max(towerData.minDamage, towerData.maxDamage);
         float multiplier = upgraded ? Mathf.Max(1f, towerData.upgradeDamageMultiplier) : 1f;
         int damage = Mathf.RoundToInt(Random.Range(min, max + 1) * multiplier);
-        if (!target.TryGetComponent<IDamageable>(out var damageable))
+        if (!CanDamageTarget(target) || towerData.bulletPrefab == null)
             return;
 
-        damageable.OnDamage(damage, towerData.damageType);
+        Vector3 origin = firePoint != null ? firePoint.position : transform.position;
+        TowerBullet bullet = Instantiate(towerData.bulletPrefab, origin, Quaternion.identity);
+        bullet.Launch(target, damage, towerData.damageType, towerData.bulletSpeed, towerData.blastRadius);
 
         if (showDebugLog)
         {
             Debug.Log(
-                $"[{towerData.towerType}] 공격 판정! " +
+                $"[{towerData.towerType}] 투사체 발사 | " +
                 $"대상: {target.name} | " +
                 $"공격력: {damage} | " +
                 $"피해 유형: {towerData.damageType}", this);
         }
 
-        // TODO: Bomb의 범위 피해는 폭발 위치와 피해 대상 판정 구현 후 추가.
         // TODO: canAttackFlying 판정은 몬스터 타입 정보 연동 후 추가.
     }
 }
