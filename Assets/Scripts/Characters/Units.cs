@@ -33,8 +33,8 @@ public abstract class Units : MonoBehaviour, IDamageable
 
     public virtual void OnEnable()
     {
-        Health = data != null ? data.health : startingHealth;
-        // Health = MaxHealth;
+        MaxHealth = data != null ? data.health : startingHealth;
+        Health = MaxHealth;
 
         HasMoveOrder = false;
         CurrentState = UnengagedState;
