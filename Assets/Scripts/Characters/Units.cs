@@ -34,8 +34,8 @@ public abstract class Units : MonoBehaviour, IDamageable
     public virtual void OnEnable()
     {
         Health = data != null ? data.health : startingHealth;
-        Health = MaxHealth;
-        
+        // Health = MaxHealth;
+
         HasMoveOrder = false;
         CurrentState = UnengagedState;
         bodyRenderer = GetComponentInChildren<SpriteRenderer>();
