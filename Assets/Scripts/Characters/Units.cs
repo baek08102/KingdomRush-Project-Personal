@@ -48,12 +48,6 @@ public abstract class Units : MonoBehaviour, IDamageable
     {
         if (isDead) return;
 
-        if (Opponent != null)
-        {
-            ReleaseOpponent();
-            ChangeState(UnengagedState);
-        }
-
         if (CurrentState == State.Attack)
             TickAttack();
         else

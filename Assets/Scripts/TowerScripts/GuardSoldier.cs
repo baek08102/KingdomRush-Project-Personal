@@ -3,8 +3,11 @@ using UnityEngine;
 
 public class GuardSoldier : AlliedUnit
 {
+    private static readonly int UnitStateParameter = Animator.StringToHash("UnitState");
+
     public event Action<GuardSoldier> Died;
 
+    private Animator animator;
     private GuardTower tower;
     private Vector2 formationOffset;
     private bool deathNotified;
@@ -13,6 +16,26 @@ public class GuardSoldier : AlliedUnit
     protected override bool CanEngage => tower != null;
     protected override Vector2? ReturnDestination =>
         tower != null ? tower.GetFormationPosition(formationOffset) : (Vector2?)null;
+
+    private void Awake()
+    {
+        TryGetComponent(out animator);
+    }
+
+    public override void OnEnable()
+    {
+        base.OnEnable();
+        OnStateChanged(CurrentState);
+    }
+
+    protected override void OnStateChanged(State state)
+    {
+        if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null)
+            return;
+
+        State animationState = state == State.Ready ? State.Idle : state;
+        animator.SetInteger(UnitStateParameter, (int)animationState);
+    }
 
     public void Initialize(GuardTower owner, Vector2 offset, bool enableLog)
     {

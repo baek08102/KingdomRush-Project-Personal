@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 710032}
   - component: {fileID: 710033}
   - component: {fileID: 6957803768519584694}
+  - component: {fileID: -1008505949455287376}
   m_Layer: 0
   m_Name: Guard
   m_TagString: Untagged
@@ -82,12 +83,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 55
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3146075273732907491, guid: 7df65b5a2206797459f3e2c30ac58e20, type: 3}
+  m_Sprite: {fileID: -4566675906381606862, guid: 4dd03737d76e344498049a70546c7dee, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 5.97, y: 5.79}
+  m_Size: {x: 1.49, y: 1.85}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -107,3 +108,25 @@ MonoBehaviour:
   data: {fileID: 11400000, guid: c22179ac44f8d9342833c199df986ab7, type: 2}
   detectionRange: 0.6
   combatSpacing: 0.23148148
+--- !u!95 &-1008505949455287376
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6783115955272864781}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 5eac2e4ef3fcb93498905f6dbc71757d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
