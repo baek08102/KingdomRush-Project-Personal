@@ -1400,7 +1400,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 26.88172, y: 26.385225, z: 1}
+  m_LocalScale: {x: 39.0625, y: 39.0625, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 250512107076149580}
@@ -1454,8 +1454,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 100
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1723672959924045762, guid: 4405996a2b20f4b438d5d2d9f9196254, type: 3}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 4b016cce98d24804a5ee50225f93f54b, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -1803,7 +1803,7 @@ MonoBehaviour:
   guardPrefab: {fileID: 8338112008534028040, guid: a946ec0011cd4cb3ac112f5736734d56, type: 3}
   buildPoint: {fileID: 5450086341857871633}
   towerActionButtonSprite: {fileID: -5942230873519039519, guid: 2a3e32f13cd9baf43b592b4afb5f84a8, type: 3}
-  towerActionRingSprite: {fileID: -1723672959924045762, guid: 4405996a2b20f4b438d5d2d9f9196254, type: 3}
+  towerActionRingSprite: {fileID: 21300000, guid: 4b016cce98d24804a5ee50225f93f54b, type: 3}
   rallyActionIcon: {fileID: 1805158079502305607, guid: fd56775aa918295418de40018b5005e8, type: 3}
 --- !u!114 &6268802809200482930
 MonoBehaviour:

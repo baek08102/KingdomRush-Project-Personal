@@ -5,6 +5,16 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NewTowerData", menuName = "Kingdom Rush/Tower Data")]
 public class TowerData : ScriptableObject
 {
+    [System.Serializable]
+    public struct LevelStats
+    {
+        [Min(0)] public int minDamage;
+        [Min(0)] public int maxDamage;
+        [Min(0.01f)] public float attackInterval;
+        [Min(0f)] public float attackRange;
+        public Sprite appearance;
+    }
+
     [Header("타워 정보")]
     public TowerType towerType;
     [Min(0)] public int buildCost;
@@ -15,6 +25,23 @@ public class TowerData : ScriptableObject
     [Min(0.01f)] public float attackInterval = 1f;
     [Tooltip("월드 단위의 공격 반지름")]
     [Min(0f)] public float attackRange = 2.037037f;
+
+    [Header("공격 타워 업그레이드")]
+    public LevelStats level2;
+    public LevelStats level3;
+
+    internal LevelStats GetLevelStats(int level) => level switch
+    {
+        3 => level3,
+        2 => level2,
+        _ => new LevelStats
+        {
+            minDamage = minDamage,
+            maxDamage = maxDamage,
+            attackInterval = attackInterval,
+            attackRange = attackRange
+        }
+    };
 
     [Header("투사체")]
     public TowerBullet bulletPrefab;

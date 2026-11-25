@@ -9,6 +9,10 @@ public class AttackTower : MonoBehaviour
     [SerializeField] private TowerData towerData;
     [SerializeField] private Transform firePoint;
 
+    [Header("업그레이드 외형")]
+    [SerializeField] private Sprite level2Appearance;
+    [SerializeField] private Sprite level3Appearance;
+
     [Header("공격 범위 디버그")]
     [SerializeField] private SpriteRenderer attackRangeRenderer;
     [SerializeField] private bool showAttackRange = true;
@@ -17,6 +21,26 @@ public class AttackTower : MonoBehaviour
     [SerializeField] private bool showDebugLog = true;
 
     private Coroutine attackCoroutine;
+    private bool rangeSelected;
+    internal int Level { get; private set; } = 1;
+    internal bool CanUpgrade => towerData != null && towerData.towerType != TowerType.Guard &&
+        Level < 3 && towerData.GetLevelStats(Level + 1).attackInterval > 0f;
+
+    internal void Upgrade()
+    {
+        if (!CanUpgrade) return;
+
+        Level++;
+        Sprite appearance = Level == 2 ? level2Appearance : level3Appearance;
+        if (appearance == null)
+            appearance = towerData.GetLevelStats(Level).appearance;
+
+        if (appearance != null && transform.Find("Sprite") is Transform art &&
+            art.TryGetComponent(out SpriteRenderer renderer))
+            renderer.sprite = appearance;
+
+        UpdateAttackRangeVisual();
+    }
 
     private void OnEnable()
     {
@@ -70,9 +94,16 @@ public class AttackTower : MonoBehaviour
         if (towerData == null || attackRangeRenderer == null)
             return;
 
-        attackRangeRenderer.enabled = showAttackRange && attackRangeRenderer.sprite != null && WorldAttackRadius > 0f;
+        bool visible = Application.IsPlaying(gameObject) ? rangeSelected : showAttackRange;
+        attackRangeRenderer.enabled = visible && attackRangeRenderer.sprite != null && WorldAttackRadius > 0f;
         if (attackRangeRenderer.enabled)
             FitWorldSprite(attackRangeRenderer, Vector2.one * (2f * WorldAttackRadius));
+    }
+
+    internal void SetRangeSelected(bool selected)
+    {
+        rangeSelected = selected;
+        UpdateAttackRangeVisual();
     }
 
     private IEnumerator CoAttack()
@@ -94,7 +125,9 @@ public class AttackTower : MonoBehaviour
             if (target != null)
             {
                 Attack(target);
-                yield return new WaitForSeconds(Mathf.Max(0.01f, towerData.attackInterval));
+                float firedAt = Time.time;
+                while (Time.time < firedAt + Mathf.Max(0.01f, towerData.GetLevelStats(Level).attackInterval))
+                    yield return null;
             }
             else
             {
@@ -103,7 +136,7 @@ public class AttackTower : MonoBehaviour
         }
     }
 
-    private float WorldAttackRadius => Mathf.Max(0f, towerData.attackRange);
+    private float WorldAttackRadius => Mathf.Max(0f, towerData.GetLevelStats(Level).attackRange);
 
     private MonsterUnit FindTarget()
     {
@@ -149,8 +182,9 @@ public class AttackTower : MonoBehaviour
 
     private void Attack(MonsterUnit target)
     {
-        int min = Mathf.Min(towerData.minDamage, towerData.maxDamage);
-        int max = Mathf.Max(towerData.minDamage, towerData.maxDamage);
+        TowerData.LevelStats stats = towerData.GetLevelStats(Level);
+        int min = Mathf.Min(stats.minDamage, stats.maxDamage);
+        int max = Mathf.Max(stats.minDamage, stats.maxDamage);
         int damage = Random.Range(min, max + 1);
         if (!CanDamageTarget(target) || towerData.bulletPrefab == null)
             return;

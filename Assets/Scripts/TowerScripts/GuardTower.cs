@@ -13,6 +13,10 @@ public class GuardTower : MonoBehaviour
     [SerializeField, Min(0.01f)] private float movementRadius = 2.037037f;
     [SerializeField, Min(0f)] private float formationRadius = 0.2055556f;
 
+    [Header("업그레이드 외형")]
+    [SerializeField] private Sprite level2Appearance;
+    [SerializeField] private Sprite level3Appearance;
+
     [Header("프리팹 및 집결 위치")]
     [SerializeField] private GuardSoldier soldierPrefab;
     [SerializeField] private SpriteRenderer worldRange;
@@ -40,6 +44,20 @@ public class GuardTower : MonoBehaviour
     public Vector2 RallyPosition => worldRallyPosition;
     internal static bool BlocksWorldBuildInput =>
         activeWorldRally != null || worldRallyInputFrame == Time.frameCount;
+
+    internal int Level { get; private set; } = 1;
+    internal bool CanUpgrade => Level < 3;
+
+    internal void Upgrade()
+    {
+        if (!CanUpgrade) return;
+
+        Level++;
+        Sprite appearance = Level == 2 ? level2Appearance : level3Appearance;
+        if (appearance != null && transform.Find("Sprite") is Transform art &&
+            art.TryGetComponent(out SpriteRenderer renderer))
+            renderer.sprite = appearance;
+    }
 
     public bool IsInMovementRange(Vector2 position)
     {
