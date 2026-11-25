@@ -2,6 +2,8 @@ using UnityEngine;
 
 public sealed class TowerBuildPoint : MonoBehaviour
 {
+    private const float TowerDepthPerWorldY = 0.01f;
+
     [SerializeField, Min(0.01f)] private float constructionDuration = 1.5f;
     [SerializeField] private GameObject constructionVisual;
     [SerializeField] private SpriteRenderer progressFill;
@@ -43,6 +45,15 @@ public sealed class TowerBuildPoint : MonoBehaviour
 
         Transform anchor = buildPoint != null ? buildPoint : transform;
         currentTower = Instantiate(pendingTowerPrefab, anchor.position, anchor.rotation);
+
+        Transform towerSprite = currentTower.transform.Find("Sprite");
+        if (towerSprite != null)
+        {
+            Vector3 position = towerSprite.position;
+            position.z += anchor.position.y * TowerDepthPerWorldY;
+            towerSprite.position = position;
+        }
+
         pendingTowerPrefab = null;
         constructionVisual.SetActive(false);
     }

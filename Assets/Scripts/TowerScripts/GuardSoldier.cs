@@ -62,7 +62,22 @@ public class GuardSoldier : AlliedUnit
 
         base.OnDie();
         NotifyDied();
-        Destroy(gameObject);
+        Destroy(gameObject, GetDeathAnimationDuration());
+    }
+
+    private float GetDeathAnimationDuration()
+    {
+        if (animator == null || !animator.isActiveAndEnabled ||
+            animator.runtimeAnimatorController == null || animator.speed <= 0f)
+            return 0f;
+
+        foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+        {
+            if (clip != null && clip.name == "GuardDie")
+                return clip.length / animator.speed;
+        }
+
+        return 0f;
     }
 
     private void OnDestroy()
