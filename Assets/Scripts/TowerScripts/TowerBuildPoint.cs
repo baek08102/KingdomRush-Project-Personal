@@ -50,7 +50,7 @@ public sealed class TowerBuildPoint : MonoBehaviour
         var guard = currentTower.GetComponent<GuardTower>();
         if (attack != null || guard != null)
             currentTower.AddComponent<TowerActionMenu>().Initialize(
-                towerActionButtonSprite, towerActionRingSprite, rallyActionIcon, guard);
+                towerActionButtonSprite, towerActionRingSprite, rallyActionIcon, attack, guard);
         pendingTowerPrefab = null;
         constructionVisual.SetActive(false);
     }

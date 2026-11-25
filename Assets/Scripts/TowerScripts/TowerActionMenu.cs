@@ -9,8 +9,15 @@ public sealed class TowerActionMenu : MonoBehaviour
     private static readonly Vector2 ButtonSize = Vector2.one * 0.64f;
     private static readonly Color Gold = new(1f, 0.82f, 0.24f);
 
+    private AttackTower attackTower;
     private GuardTower guardTower;
+    private SpriteRenderer towerArt;
+    private Color normalTint;
+    private bool hovered;
+    private float hoverWeight;
     private Transform menu;
+    private Transform upgradeButton;
+    private TextMesh upgradeLabel;
     private Transform sellButton;
     private Transform rallyButton;
     private int openedFrame;
@@ -19,8 +26,9 @@ public sealed class TowerActionMenu : MonoBehaviour
         openMenu != null || blockedInputFrame == Time.frameCount;
 
     internal void Initialize(Sprite buttonSprite, Sprite ringSprite, Sprite rallyIcon,
-        GuardTower guard)
+        AttackTower attack, GuardTower guard)
     {
+        attackTower = attack;
         guardTower = guard;
         if (buttonSprite == null)
         {
@@ -29,14 +37,17 @@ public sealed class TowerActionMenu : MonoBehaviour
             return;
         }
 
+        Transform art = transform.Find("Sprite");
+        if (art != null && art.TryGetComponent(out towerArt))
+            normalTint = towerArt.color;
+
         if (!TryGetComponent<Collider2D>(out _))
         {
             var hitbox = gameObject.AddComponent<BoxCollider2D>();
-            Transform art = transform.Find("Sprite");
-            if (art != null && art.TryGetComponent<SpriteRenderer>(out var renderer))
+            if (towerArt != null)
             {
-                hitbox.offset = transform.InverseTransformPoint(renderer.bounds.center);
-                hitbox.size = transform.InverseTransformVector(renderer.bounds.size);
+                hitbox.offset = transform.InverseTransformPoint(towerArt.bounds.center);
+                hitbox.size = transform.InverseTransformVector(towerArt.bounds.size);
             }
         }
 
@@ -46,8 +57,15 @@ public sealed class TowerActionMenu : MonoBehaviour
         if (ringSprite != null)
         {
             SpriteRenderer ring = CreateSprite("Action Ring", menu, Vector2.zero, ringSprite, 140);
-            ring.color = new Color(0.48f, 0.58f, 0.78f);
             AttackTower.FitWorldSprite(ring, Vector2.one * 2.25f);
+        }
+
+        if (attackTower != null || guardTower != null)
+        {
+            upgradeButton = CreateButton("UPGRADE", new Vector2(0f, 1.10f), buttonSprite);
+            upgradeLabel = CreateLabel(upgradeButton.position, "MAX");
+            upgradeLabel.transform.SetParent(menu, true);
+            RefreshUpgradeButton();
         }
 
         sellButton = CreateButton("SELL", new Vector2(0f, -1.10f), buttonSprite);
@@ -123,10 +141,18 @@ public sealed class TowerActionMenu : MonoBehaviour
         openMenu = this;
         openedFrame = blockedInputFrame = Time.frameCount;
         menu.gameObject.SetActive(true);
+        if (attackTower != null) attackTower.SetRangeSelected(true);
     }
 
     private void Update()
     {
+        if (towerArt != null && (hovered || hoverWeight > 0f))
+        {
+            hoverWeight = Mathf.MoveTowards(hoverWeight, hovered ? 1f : 0f, Time.unscaledDeltaTime * 12f);
+            Color hoverTint = new(1f, 0.85f, 0.48f, normalTint.a);
+            towerArt.color = Color.Lerp(normalTint, hoverTint, hoverWeight);
+        }
+
         if (openMenu != this || openedFrame == Time.frameCount)
             return;
 
@@ -148,6 +174,15 @@ public sealed class TowerActionMenu : MonoBehaviour
             return;
 
         Vector2 point = ray.GetPoint(distance);
+        if (ContainsPoint(upgradeButton, point))
+        {
+            lastActionFrame = Time.frameCount;
+            if (guardTower != null) guardTower.Upgrade();
+            else attackTower.Upgrade();
+            RefreshUpgradeButton();
+            return;
+        }
+
         bool sellSelected = ContainsPoint(sellButton, point);
         bool rallySelected = ContainsPoint(rallyButton, point);
         Close();
@@ -158,6 +193,18 @@ public sealed class TowerActionMenu : MonoBehaviour
         if (sellSelected) Destroy(gameObject);
         else guardTower.BeginRallyPlacement();
     }
+
+    private void RefreshUpgradeButton()
+    {
+        bool canUpgrade = guardTower != null ? guardTower.CanUpgrade : attackTower.CanUpgrade;
+        int level = guardTower != null ? guardTower.Level : attackTower.Level;
+        upgradeLabel.text = canUpgrade ? $"↑ {level + 1}" : level == 3 ? "MAX" : $"Lv.{level}";
+        upgradeLabel.color = canUpgrade ? Gold : Color.gray;
+        upgradeButton.GetComponent<SpriteRenderer>().color = canUpgrade ? Color.white : new Color(0.66f, 0.66f, 0.66f);
+    }
+
+    private void OnMouseEnter() => hovered = true;
+    private void OnMouseExit() => hovered = false;
 
     private static bool ContainsPoint(Transform button, Vector2 point) =>
         button != null &&
@@ -170,7 +217,14 @@ public sealed class TowerActionMenu : MonoBehaviour
         openMenu = null;
         blockedInputFrame = Time.frameCount;
         menu.gameObject.SetActive(false);
+        if (attackTower != null) attackTower.SetRangeSelected(false);
     }
 
-    private void OnDisable() => Close();
+    private void OnDisable()
+    {
+        Close();
+        hovered = false;
+        hoverWeight = 0f;
+        if (towerArt != null) towerArt.color = normalTint;
+    }
 }
