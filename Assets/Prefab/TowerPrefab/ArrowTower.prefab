@@ -31,7 +31,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7151133938306660848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &710002
+--- !u!114 &710001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8840713005525164182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f82a0a8f8b0f02c4e8e3444c17bf46c1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AttackTower
+  towerData: {fileID: 11400000, guid: 445fdf461087685468a101b0670bc2f6, type: 2}
+  firePoint: {fileID: 110011}
+  level2Appearance: {fileID: 21300000, guid: f330e214cceb4f668f434581f6b62b21, type: 3}
+  level3Appearance: {fileID: 21300000, guid: 85ce3571a7114c16914539e286157679, type: 3}
+  attackRangeRenderer: {fileID: 710004}
+  showAttackRange: 1
+  showDebugLog: 1
+--- !u!1 &6366004118804781335
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
