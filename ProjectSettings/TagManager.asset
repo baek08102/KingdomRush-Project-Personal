@@ -48,7 +48,7 @@ TagManager:
   - name: Tower
     uniqueID: 3166745517
     locked: 0
-  - name: New Layer 3
+  - name: TowerUI
     uniqueID: 2553266367
     locked: 0
   - name: New Layer 4
