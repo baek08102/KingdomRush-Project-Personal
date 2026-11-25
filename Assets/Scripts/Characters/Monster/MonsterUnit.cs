@@ -15,6 +15,7 @@ public class MonsterUnit : Units
     private SplineComputer route;
     private SplineFollower follower;
     private Animator animator;
+    private SpriteRenderer objRenderer;
     private GuardRallyRoad road;
     private float lateralOffset;
     private bool routeActive;
@@ -25,12 +26,18 @@ public class MonsterUnit : Units
     public override void OnEnable()
     {
         base.OnEnable();
+
+        Debug.Log($"[Goblin] Health: {Health} / MaxHealth: {MaxHealth}");
+
+        healthBar.SetHealth(Health, MaxHealth);
+
         animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.speed = 1f;
 
         follower = GetComponent<SplineFollower>();
         follower.onEndReached += OnRouteEnd;
-        road = FindFirstObjectByType<GuardRallyRoad>();
+        objRenderer = GetComponent<SpriteRenderer>();
+
         ActiveMonsters.Add(this);
         ApplyRoute();
     }
@@ -146,9 +153,9 @@ public class MonsterUnit : Units
     {
         base.OnDamage(damage, damageType);
 
-        // healthBar.SetHealth(this.Health, this.MaxHealth);
+        healthBar.SetHealth(Health, MaxHealth);
 
-        Debug.Log($"onDamage called {this.Health}");
+        Debug.Log($"onDamage called {Health}");
     }
 
     [ContextMenu("Call OnDamage")]
