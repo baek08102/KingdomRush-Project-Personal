@@ -51,8 +51,6 @@ public class AlliedUnit : Units
     protected virtual MonsterUnit FindOpponent() =>
         MonsterUnit.FindClosestAvailable(WorldPosition, detectionRange);
 
-    protected override bool CanKeepOpponent(Units opponent) => CanEngage;
-
     protected virtual Vector2 GetCombatPosition()
     {
         Vector2 opponentPosition = Opponent.WorldPosition;

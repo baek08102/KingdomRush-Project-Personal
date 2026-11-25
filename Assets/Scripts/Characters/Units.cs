@@ -48,7 +48,7 @@ public abstract class Units : MonoBehaviour, IDamageable
     {
         if (isDead) return;
 
-        if (Opponent != null && !CanKeepOpponent(Opponent))
+        if (Opponent != null)
         {
             ReleaseOpponent();
             ChangeState(UnengagedState);
@@ -73,8 +73,6 @@ public abstract class Units : MonoBehaviour, IDamageable
     }
 
     protected void ResetFacingPosition() => previousPositionX = WorldPosition.x;
-
-    protected virtual bool CanKeepOpponent(Units opponent) => true;
 
     public virtual void OnDamage(int damage, TowerDamageType damageType)
     {
