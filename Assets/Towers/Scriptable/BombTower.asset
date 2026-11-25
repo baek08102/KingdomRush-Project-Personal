@@ -18,7 +18,8 @@ MonoBehaviour:
   maxDamage: 15
   attackInterval: 3
   attackRange: 2.037037
-  upgradeDamageMultiplier: 1.5
-  upgradeRangeMultiplier: 1.15
+  bulletPrefab: {fileID: 110003, guid: 95a3cd05edd04a7599c3a587f2915671, type: 3}
+  bulletSpeed: 4.2
+  blastRadius: 0.75
   damageType: 0
   canAttackFlying: 0

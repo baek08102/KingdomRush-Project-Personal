@@ -10,11 +10,9 @@ public class GuardSoldier : AlliedUnit
     private Predicate<MonsterUnit> canEngage;
     private float nextSearchTime;
     private bool deathNotified;
-    private float attackDamageMultiplier = 1f;
 
     public int CurrentHealth => Health;
     public bool IsDead => isDead;
-    protected override float AttackDamageMultiplier => attackDamageMultiplier;
 
     public void Initialize(GuardTower owner, Vector2 offset, bool enableLog)
     {
@@ -27,12 +25,6 @@ public class GuardSoldier : AlliedUnit
 
         if (enableLog)
             Debug.Log($"[GuardSoldier] {name} 생성 | HP {Health} | 공격력 {data.atkMin}~{data.atkMax}", this);
-    }
-
-    internal void ApplyUpgrade(float healthMultiplier, float damageMultiplier)
-    {
-        attackDamageMultiplier = Mathf.Max(1f, damageMultiplier);
-        IncreaseHealth(Mathf.RoundToInt(data.health * (Mathf.Max(1f, healthMultiplier) - 1f)));
     }
 
     public void MoveToFormation()

@@ -7,6 +7,7 @@ using UnityEngine;
 public class MonsterUnit : Units
 {
     private static readonly List<MonsterUnit> ActiveMonsters = new();
+    internal static IReadOnlyList<MonsterUnit> ActiveUnits => ActiveMonsters;
     private static readonly int WalkTrigger = Animator.StringToHash("Walk");
     private static readonly int IdleTrigger = Animator.StringToHash("Idle");
     private static readonly int AttackTrigger = Animator.StringToHash("Attack");
