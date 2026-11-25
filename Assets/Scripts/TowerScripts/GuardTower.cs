@@ -12,8 +12,6 @@ public class GuardTower : MonoBehaviour
     [SerializeField, Min(0.1f)] private float respawnSeconds = 10f;
     [SerializeField, Min(0.01f)] private float movementRadius = 2.037037f;
     [SerializeField, Min(0f)] private float formationRadius = 0.2055556f;
-    [SerializeField, Min(1f)] private float upgradeHealthMultiplier = 1.5f;
-    [SerializeField, Min(1f)] private float upgradeDamageMultiplier = 1.5f;
 
     [Header("프리팹 및 집결 위치")]
     [SerializeField] private GuardSoldier soldierPrefab;
@@ -32,7 +30,6 @@ public class GuardTower : MonoBehaviour
     private static GuardTower activeWorldRally;
     private static int worldRallyInputFrame = -1;
     private Vector2 worldRallyPosition;
-    private bool upgraded;
     private GuardRallyRoad road;
     private bool hasRallyPosition;
 
@@ -43,29 +40,11 @@ public class GuardTower : MonoBehaviour
     public Vector2 RallyPosition => worldRallyPosition;
     internal static bool BlocksWorldBuildInput =>
         activeWorldRally != null || worldRallyInputFrame == Time.frameCount;
-    internal bool CanUpgrade => initialized && !upgraded;
 
-    internal void Upgrade()
-    {
-        if (!CanUpgrade) return;
-
-        upgraded = true;
-        foreach (GuardSoldier soldier in soldiers)
-        {
-            if (soldier != null && !soldier.IsDead)
-                soldier.ApplyUpgrade(upgradeHealthMultiplier, upgradeDamageMultiplier);
-        }
-    }
-
+    // 랠리포인트 지정만 사거리 안으로, 실제 병사 이동은 해당 사거리 밖까지 이루어질 수 있음
     public bool IsInMovementRange(Vector2 position)
     {
         return (position - Center).sqrMagnitude <= MovementRadius * MovementRadius;
-    }
-
-    public Vector2 ClampToMovementRange(Vector2 position)
-    {
-        Vector2 center = Center;
-        return center + Vector2.ClampMagnitude(position - center, MovementRadius);
     }
 
     public Vector2 GetFormationPosition(Vector2 offset) => RallyPosition + offset;
@@ -241,8 +220,6 @@ public class GuardTower : MonoBehaviour
         soldier.Died += OnSoldierDied;
         Vector2 offset = GetSlotOffset(index);
         soldier.Initialize(this, offset, showDebugLog);
-        if (upgraded)
-            soldier.ApplyUpgrade(upgradeHealthMultiplier, upgradeDamageMultiplier);
 
         if (showDebugLog)
             Debug.Log($"[GuardTower] {soldier.name} 소환 (Militia)", this);

@@ -120,7 +120,7 @@ public sealed class TowerActionMenu : MonoBehaviour
             label.transform.localScale = Vector3.one * Mathf.Min(0.42f / size.x, 0.34f / size.y);
     }
 
-    private bool CanUpgrade => attackTower != null ? attackTower.CanUpgrade : guardTower.CanUpgrade;
+    private bool CanUpgrade => false;
 
     private void OnMouseUpAsButton()
     {
@@ -187,7 +187,7 @@ public sealed class TowerActionMenu : MonoBehaviour
         {
             case 0:
                 if (attackTower != null) attackTower.Upgrade();
-                else guardTower.Upgrade();
+                // else guardTower.Upgrade();
                 break;
             case 1:
                 Destroy(gameObject);
