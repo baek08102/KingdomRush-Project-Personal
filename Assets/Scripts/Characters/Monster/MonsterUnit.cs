@@ -18,6 +18,7 @@ public class MonsterUnit : Units
     private GuardRallyRoad road;
     private float lateralOffset;
     private bool routeActive;
+    [SerializeField] private HealthBar healthBar;
 
     protected override State UnengagedState => State.Move;
 
@@ -144,6 +145,9 @@ public class MonsterUnit : Units
     public override void OnDamage(int damage, TowerDamageType damageType)
     {
         base.OnDamage(damage, damageType);
+
+        healthBar.SetHealth(this.Health, this.MaxHealth);
+
         Debug.Log($"onDamage called {this.Health}");
     }
 
