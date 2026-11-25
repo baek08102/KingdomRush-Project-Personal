@@ -8,6 +8,8 @@ public class AlliedUnit : Units
     private Vector2 moveDestination;
 
     protected override State UnengagedState => State.Ready;
+    protected float DetectionRange => detectionRange;
+    protected float CombatSpacing => combatSpacing;
 
     public void MoveTo(Vector2 destination)
     {
@@ -27,22 +29,34 @@ public class AlliedUnit : Units
 
         if (Opponent == null)
         {
-            if (detectionRange <= 0f || MoveSpeed <= 0f) return;
+            if (MoveSpeed <= 0f) return;
 
-            MonsterUnit target = MonsterUnit.FindClosestAvailable(transform.position, detectionRange);
+            MonsterUnit target = FindOpponent();
             if (!HandleStateEvent(StateEvent.OpponentFound, target)) return;
         }
 
-        Vector2 formationPosition = (Vector2)Opponent.WorldPosition - Vector2.right * combatSpacing;
+        Vector2 formationPosition = GetCombatPosition();
         if (MoveTowards(formationPosition))
             HandleStateEvent(StateEvent.FormationReached);
     }
 
+    protected virtual MonsterUnit FindOpponent() => detectionRange > 0f
+        ? MonsterUnit.FindClosestAvailable(WorldPosition, detectionRange)
+        : null;
+
+    protected virtual Vector2 GetCombatPosition() =>
+        (Vector2)Opponent.WorldPosition - Vector2.right * combatSpacing;
+
+    protected virtual Vector2 ConstrainDestination(Vector2 destination) => destination;
+
+    protected virtual void SetMovementPosition(Vector3 position) => transform.position = position;
+
     private bool MoveTowards(Vector2 destination)
     {
-        Vector3 current = transform.position;
+        destination = ConstrainDestination(destination);
+        Vector3 current = WorldPosition;
         Vector2 next = Vector2.MoveTowards(current, destination, MoveSpeed * Time.deltaTime);
-        transform.position = new Vector3(next.x, next.y, current.z);
+        SetMovementPosition(new Vector3(next.x, next.y, current.z));
         return next.Equals(destination);
     }
 }

@@ -65,14 +65,16 @@ public class MonsterUnit : Units
         if (isActiveAndEnabled) ApplyRoute();
     }
 
-    internal static MonsterUnit FindClosestAvailable(Vector2 position, float range)
+    internal static MonsterUnit FindClosestAvailable(Vector2 position, float range,
+        System.Predicate<MonsterUnit> canEngage = null)
     {
         MonsterUnit closest = null;
         float closestDistanceSquared = range * range;
 
         foreach (MonsterUnit monster in ActiveMonsters)
         {
-            if (!monster.routeActive || monster.CurrentState != State.Move || monster.Opponent != null)
+            if (!monster.routeActive || monster.CurrentState != State.Move || monster.Opponent != null ||
+                (canEngage != null && !canEngage(monster)))
                 continue;
 
             float distanceSquared = ((Vector2)monster.WorldPosition - position).sqrMagnitude;

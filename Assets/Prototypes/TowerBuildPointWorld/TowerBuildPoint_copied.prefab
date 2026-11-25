@@ -2255,7 +2255,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 6986348549240615157}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 767efdc8bd4647e39f90bc23f27b1c85, type: 3}
+  m_Script: {fileID: 11500000, guid: 194722e53e8c44889c7b1a0b0f2db864, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerBuildSpot_copied
   constructionDuration: 1.5
@@ -2275,7 +2275,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 6986348549240615157}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e73361d16ce84b0996d3ca165da109aa, type: 3}
+  m_Script: {fileID: 11500000, guid: 182e172848854d4fa5cd8b5b5fe65066, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildPointUI_copied
   towerBuildSpot: {fileID: 4884833850974908629}

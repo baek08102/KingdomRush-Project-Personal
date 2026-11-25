@@ -13,7 +13,12 @@ public class TowerData : ScriptableObject
     [Min(0)] public int minDamage;
     [Min(0)] public int maxDamage;
     [Min(0.01f)] public float attackInterval = 1f;
-    [Min(0f)] public float attackRange = 220f;
+    [Tooltip("월드 단위의 공격 반지름")]
+    [Min(0f)] public float attackRange = 2.037037f;
+
+    [Header("업그레이드")]
+    [Min(1f)] public float upgradeDamageMultiplier = 1.5f;
+    [Min(1f)] public float upgradeRangeMultiplier = 1.15f;
 
     [Header("공격 속성")]
     public TowerDamageType damageType = TowerDamageType.Physical;
