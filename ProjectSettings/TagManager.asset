@@ -42,10 +42,10 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
-  - name: New Layer 1
+  - name: Unit
     uniqueID: 145159587
     locked: 0
-  - name: New Layer 2
+  - name: Tower
     uniqueID: 3166745517
     locked: 0
   - name: New Layer 3

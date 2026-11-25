@@ -18,6 +18,18 @@ MonoBehaviour:
   maxDamage: 17
   attackInterval: 1.5
   attackRange: 2.037037
+  level2:
+    minDamage: 23
+    maxDamage: 43
+    attackInterval: 1.5
+    attackRange: 2.24
+    appearance: {fileID: 0}
+  level3:
+    minDamage: 40
+    maxDamage: 74
+    attackInterval: 1.5
+    attackRange: 2.44
+    appearance: {fileID: 0}
   bulletPrefab: {fileID: 110003, guid: f5a0d3b7d59a4f0897a08bf85f49fc6b, type: 3}
   bulletSpeed: 6.5
   blastRadius: 0

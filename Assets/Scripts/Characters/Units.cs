@@ -28,6 +28,8 @@ public abstract class Units : MonoBehaviour, IDamageable
 
     private float nextAttackTime;
     private int startingHealth;
+    private SpriteRenderer bodyRenderer;
+    private float previousPositionX;
 
     public virtual void OnEnable()
     {
@@ -36,6 +38,8 @@ public abstract class Units : MonoBehaviour, IDamageable
         
         HasMoveOrder = false;
         CurrentState = UnengagedState;
+        bodyRenderer = GetComponentInChildren<SpriteRenderer>();
+        ResetFacingPosition();
     }
 
     protected virtual void OnDisable()
@@ -47,19 +51,25 @@ public abstract class Units : MonoBehaviour, IDamageable
     {
         if (isDead) return;
 
-        if (Opponent != null && !CanKeepOpponent(Opponent))
-        {
-            ReleaseOpponent();
-            ChangeState(UnengagedState);
-        }
-
         if (CurrentState == State.Attack)
             TickAttack();
         else
             TickMovement();
     }
 
-    protected virtual bool CanKeepOpponent(Units opponent) => true;
+    protected void LateUpdate()
+    {
+        if (bodyRenderer == null) return;
+
+        float positionX = WorldPosition.x;
+        float horizontalMovement = positionX - previousPositionX;
+        previousPositionX = positionX;
+
+        if (Mathf.Abs(horizontalMovement) > 0.0001f)
+            bodyRenderer.flipX = horizontalMovement < 0f;
+    }
+
+    protected void ResetFacingPosition() => previousPositionX = WorldPosition.x;
 
     public virtual void OnDamage(int damage, TowerDamageType damageType)
     {
@@ -109,6 +119,14 @@ public abstract class Units : MonoBehaviour, IDamageable
                     Opponent.Opponent != this || !Opponent.isActiveAndEnabled ||
                     Opponent.CurrentState != State.Idle)
                     return false;
+
+                bool faceLeft = WorldPosition.x > Opponent.WorldPosition.x;
+                if (bodyRenderer != null)
+                    bodyRenderer.flipX = faceLeft;
+                if (Opponent.bodyRenderer != null)
+                    Opponent.bodyRenderer.flipX = !faceLeft;
+                ResetFacingPosition();
+                Opponent.ResetFacingPosition();
 
                 Opponent.ChangeState(State.Attack);
                 ChangeState(State.Attack);
@@ -165,6 +183,7 @@ public abstract class Units : MonoBehaviour, IDamageable
     }
 
     protected virtual void OnStateChanged(State state) { }
+    protected virtual void OnAttackPerformed() { }
     protected virtual void TickMovement() { }
 
     private void TickAttack()
@@ -176,6 +195,8 @@ public abstract class Units : MonoBehaviour, IDamageable
 
         nextAttackTime = Time.time + interval;
         int damage = Random.Range(Mathf.Min(data.atkMin, data.atkMax), Mathf.Max(data.atkMin, data.atkMax) + 1);
+        OnAttackPerformed();
         Opponent.OnDamage(damage, TowerDamageType.Physical);
+        Debug.Log($"[Units] TickAttack called: 입힌 데미지 {damage}");
     }
 }

@@ -234,9 +234,17 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4883493862363303178, guid: 1f7310438279b224fa74818500d9a088, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4955442229015429336, guid: 1f7310438279b224fa74818500d9a088, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5450086341857871633, guid: 1f7310438279b224fa74818500d9a088, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 35
       objectReference: {fileID: 0}
     - target: {fileID: 6986348549240615157, guid: 1f7310438279b224fa74818500d9a088, type: 3}
       propertyPath: m_Name
@@ -397,11 +405,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2cc8cfe217484197a0229f2186653f65, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuardRallyRoad
   outline:
-  - {x: -0.506353, y: 5.845000}
-  - {x: -0.458882, y: 5.006610}
+  - {x: -0.506353, y: 5.845}
+  - {x: -0.458882, y: 5.00661}
   - {x: -0.490529, y: 4.263133}
   - {x: -0.632941, y: 3.756935}
   - {x: -0.854471, y: 3.377287}
@@ -411,7 +419,7 @@ MonoBehaviour:
   - {x: -2.705824, y: 2.712903}
   - {x: -3.243824, y: 2.602172}
   - {x: -3.718529, y: 2.412348}
-  - {x: -4.082471, y: 2.143430}
+  - {x: -4.082471, y: 2.14343}
   - {x: -4.383118, y: 1.858694}
   - {x: -4.588824, y: 1.542321}
   - {x: -4.762882, y: 1.146854}
@@ -425,29 +433,29 @@ MonoBehaviour:
   - {x: -2.753294, y: -1.542321}
   - {x: -2.262765, y: -1.637233}
   - {x: -1.629824, y: -1.573958}
-  - {x: -1.060176, y: -1.431590}
-  - {x: -0.538000, y: -1.320859}
+  - {x: -1.060176, y: -1.43159}
+  - {x: -0.538, y: -1.320859}
   - {x: 0.015824, y: -1.336678}
   - {x: 0.553824, y: -1.463227}
   - {x: 1.170941, y: -1.716326}
-  - {x: 1.756412, y: -1.906150}
+  - {x: 1.756412, y: -1.90615}
   - {x: 2.294412, y: -1.890332}
-  - {x: 2.864059, y: -1.668870}
+  - {x: 2.864059, y: -1.66887}
   - {x: 3.370412, y: -1.336678}
   - {x: 3.940059, y: -0.909574}
   - {x: 4.367294, y: -0.672294}
   - {x: 4.794529, y: -0.561563}
   - {x: 5.332529, y: -0.577382}
-  - {x: 6.107882, y: -0.593200}
-  - {x: 6.725000, y: -0.593200}
-  - {x: 6.725000, y: 0.229371}
+  - {x: 6.107882, y: -0.5932}
+  - {x: 6.725, y: -0.5932}
+  - {x: 6.725, y: 0.229371}
   - {x: 6.139529, y: 0.245189}
   - {x: 5.395824, y: 0.229371}
   - {x: 4.778706, y: 0.229371}
-  - {x: 4.272353, y: 0.118640}
+  - {x: 4.272353, y: 0.11864}
   - {x: 3.797647, y: -0.055365}
   - {x: 3.417882, y: -0.324283}
-  - {x: 3.069765, y: -0.593200}
+  - {x: 3.069765, y: -0.5932}
   - {x: 2.642529, y: -0.877936}
   - {x: 2.231118, y: -1.020304}
   - {x: 1.756412, y: -1.051942}
@@ -461,7 +469,7 @@ MonoBehaviour:
   - {x: -2.041235, y: -0.893755}
   - {x: -2.484294, y: -0.862118}
   - {x: -2.911529, y: -0.798843}
-  - {x: -3.228000, y: -0.688112}
+  - {x: -3.228, y: -0.688112}
   - {x: -3.512824, y: -0.466651}
   - {x: -3.718529, y: -0.134459}
   - {x: -3.845118, y: 0.229371}
@@ -476,12 +484,12 @@ MonoBehaviour:
   - {x: -1.060176, y: 2.127612}
   - {x: -0.601294, y: 2.333254}
   - {x: -0.221529, y: 2.602172}
-  - {x: 0.094941, y: 2.981820}
+  - {x: 0.094941, y: 2.98182}
   - {x: 0.284824, y: 3.377287}
   - {x: 0.427235, y: 3.867666}
   - {x: 0.490529, y: 4.405501}
-  - {x: 0.506353, y: 5.006610}
-  - {x: 0.506353, y: 5.845000}
+  - {x: 0.506353, y: 5.00661}
+  - {x: 0.506353, y: 5.845}
 --- !u!1 &1528250660
 GameObject:
   m_ObjectHideFlags: 0
@@ -500,7 +508,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1528250661
 Transform:
   m_ObjectHideFlags: 0
@@ -514,7 +522,7 @@ Transform:
   m_LocalScale: {x: 0.2, y: 0.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1528250675}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1528250662
 SpriteRenderer:
@@ -585,10 +593,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 17ceef1147c04003b85493559912b54f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterUnit
-  data: {fileID: 11400000, guid: 6076202c1ea166148a3fd71bbb501929, type: 2}
-  spriteWorldScale: 0.15
+  data: {fileID: 11400000, guid: ea54fe23746691a44ab47b8810125446, type: 2}
 --- !u!114 &1528250664
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -599,7 +606,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4ddc1a2536715a24095c464a2c394d5d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Dreamteck.Splines::Dreamteck.Splines.SplineFollower
   updateMethod: 0
   _spline: {fileID: 0}
@@ -673,7 +680,7 @@ MonoBehaviour:
     targetUser: {fileID: 0}
   targetRigidbody: {fileID: 0}
   targetRigidbody2D: {fileID: 0}
-  targetTransform: {fileID: 41872434010630519}
+  targetTransform: {fileID: 1528250661}
   _result:
     position: {x: 0, y: 0, z: 0}
     up: {x: 0, y: 0, z: 0}
@@ -699,6 +706,455 @@ MonoBehaviour:
   _unityOnBeginningReached:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &1528250670
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1528250671}
+  - component: {fileID: 1528250672}
+  - component: {fileID: 1528250673}
+  m_Layer: 0
+  m_Name: Bullet Test Spawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1528250671
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528250670}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1528250672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528250670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 598e68924c9f6324bbfd049d3bae754c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Dreamteck.Splines::Dreamteck.Splines.SplineComputer
+  editorDrawPivot: 1
+  editorPathColor: {r: 1, g: 1, b: 1, a: 1}
+  editorAlwaysDraw: 0
+  editorDrawThickness: 0
+  editorBillboardThickness: 1
+  isNewlyCreated: 0
+  editorUpdateMode: 0
+  multithreaded: 0
+  updateMode: 0
+  triggerGroups: []
+  _spline:
+    points:
+    - _type: 0
+      position: {x: -1.4277685, y: 2.206211, z: 0}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: -1.4277685, y: 2.206211, z: 0}
+      tangent2: {x: -1.4277685, y: 2.206211, z: 0}
+    - _type: 0
+      position: {x: -2.4995182, y: 2.0552604, z: 0}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: -2.4995182, y: 2.0552604, z: 0}
+      tangent2: {x: -2.4995182, y: 2.0552604, z: 0}
+    - _type: 0
+      position: {x: -3.4806976, y: 1.96469, z: 0}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: -3.4806976, y: 1.96469, z: 0}
+      tangent2: {x: -3.4806976, y: 1.96469, z: 0}
+    - _type: 0
+      position: {x: -4.5222573, y: 1.7684541, z: 0}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: -4.5222573, y: 1.7684541, z: 0}
+      tangent2: {x: -4.5222573, y: 1.7684541, z: 0}
+    - _type: 0
+      position: {x: -5.2317247, y: 1.3306972, z: 0}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: -5.2317247, y: 1.3306972, z: 0}
+      tangent2: {x: -5.2317247, y: 1.3306972, z: 0}
+    - _type: 0
+      position: {x: -5.594008, y: 0.8023703, z: 0}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 0, z: -1}
+      size: 1
+      tangent: {x: -5.533628, y: 0.8174654, z: 0}
+      tangent2: {x: -5.654388, y: 0.7872752, z: 0}
+    type: 0
+    linearAverageDirection: 1
+    customValueInterpolation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    customNormalInterpolation:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    sampleRate: 10
+    closed: 0
+    _knotParametrization: 0
+  _originalSamplePercents: []
+  _is2D: 1
+  hasSamples: 1
+  _optimizeAngleThreshold: 0.5
+  _space: 1
+  _sampleMode: 0
+  _subscribers: []
+  _rawSamples:
+  - position: {x: -1.4277685, y: 2.206211, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.96598196, y: -0.25860935, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0
+  - position: {x: -1.5374095, y: 2.179831, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9773901, y: -0.21144427, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.022222222222222223
+  - position: {x: -1.6524551, y: 2.1573021, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9846283, y: -0.17466272, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.044444444444444446
+  - position: {x: -1.7716005, y: 2.1380038, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9892034, y: -0.14654858, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.06666666666666667
+  - position: {x: -1.8935412, y: 2.1213143, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9920487, y: -0.12585501, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.08888888888888889
+  - position: {x: -2.016973, y: 2.1066127, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9937368, y: -0.11174563, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.1111111111111111
+  - position: {x: -2.140591, y: 2.0932777, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9946038, y: -0.103745535, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.13333333333333333
+  - position: {x: -2.2630908, y: 2.0806882, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99481314, y: -0.10171936, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.15555555555555556
+  - position: {x: -2.383168, y: 2.0682228, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.994379, y: -0.10587939, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.17777777777777778
+  - position: {x: -2.4995182, y: 2.0552604, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99315065, y: -0.11684127, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.2
+  - position: {x: -2.6121824, y: 2.043126, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99518985, y: -0.097964875, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.2222222222222222
+  - position: {x: -2.722486, y: 2.0331044, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.996483, y: -0.08379494, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.24444444444444444
+  - position: {x: -2.8310506, y: 2.0245113, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99718964, y: -0.07491852, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.26666666666666666
+  - position: {x: -2.938497, y: 2.0166633, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99742335, y: -0.0717403, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.28888888888888886
+  - position: {x: -3.0454462, y: 2.0088778, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9972241, y: -0.074458614, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3111111111111111
+  - position: {x: -3.1525197, y: 2.0004709, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9965458, y: -0.08304575, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.3333333333333333
+  - position: {x: -3.2603385, y: 1.9907595, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9952605, y: -0.09724453, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.35555555555555557
+  - position: {x: -3.369524, y: 1.9790602, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.99318117, y: -0.1165811, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.37777777777777777
+  - position: {x: -3.4806976, y: 1.96469, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9900967, y: -0.14038686, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4
+  - position: {x: -3.5955982, y: 1.9488494, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.990983, y: -0.13398764, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4222222222222222
+  - position: {x: -3.7144747, y: 1.9328226, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9909418, y: -0.1342913, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4444444444444444
+  - position: {x: -3.8357112, y: 1.9160504, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9900401, y: -0.1407856, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4666666666666667
+  - position: {x: -3.9576936, y: 1.8979734, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9881581, y: -0.15343899, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.4888888888888889
+  - position: {x: -4.078806, y: 1.878033, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9849829, y: -0.17265211, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5111111111111111
+  - position: {x: -4.197434, y: 1.8556699, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.97994435, y: -0.19927114, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5333333333333333
+  - position: {x: -4.3119617, y: 1.8303251, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9720779, y: -0.23465814, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5555555555555556
+  - position: {x: -4.420775, y: 1.8014394, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9597653, y: -0.2808035, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5777777777777777
+  - position: {x: -4.5222573, y: 1.7684541, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9402658, y: -0.3404412, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6
+  - position: {x: -4.617569, y: 1.730913, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.9200136, y: -0.39188647, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6222222222222222
+  - position: {x: -4.7089057, y: 1.6891481, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.89838964, y: -0.43919933, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6444444444444445
+  - position: {x: -4.7962046, y: 1.64378, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.8759123, y: -0.48247036, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6666666666666666
+  - position: {x: -4.8794036, y: 1.5954304, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.853023, y: -0.5218734, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.6888888888888889
+  - position: {x: -4.9584403, y: 1.5447199, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.83008564, y: -0.557636, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7111111111111111
+  - position: {x: -5.0332527, y: 1.4922704, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.807391, y: -0.5900168, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7333333333333333
+  - position: {x: -5.103779, y: 1.4387026, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.7851656, y: -0.61928594, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7555555555555555
+  - position: {x: -5.1699576, y: 1.3846378, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.763583, y: -0.6457097, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.7777777777777778
+  - position: {x: -5.2317247, y: 1.3306972, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.7427742, y: -0.669542, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8
+  - position: {x: -5.2891235, y: 1.2770466, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.71711344, y: -0.69695646, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8222222222222222
+  - position: {x: -5.3422356, y: 1.2231475, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.68527514, y: -0.7282843, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8444444444444444
+  - position: {x: -5.3910623, y: 1.1685652, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.6466383, y: -0.76279676, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8666666666666667
+  - position: {x: -5.435602, y: 1.1128646, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.6008472, y: -0.7993639, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.8888888888888888
+  - position: {x: -5.475856, y: 1.055611, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.5479857, y: -0.83648765, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9111111111111111
+  - position: {x: -5.5118227, y: 0.9963698, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.48872894, y: -0.8724356, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9333333333333333
+  - position: {x: -5.543504, y: 0.93470573, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.42440268, y: -0.90547353, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9555555555555556
+  - position: {x: -5.570899, y: 0.87018436, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.35689148, y: -0.9341458, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.9777777777777777
+  - position: {x: -5.594008, y: 0.8023703, z: 0}
+    up: {x: 0, y: 0, z: -1}
+    forward: {x: -0.2884071, y: -0.9575079, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 1
+  _nodes: []
+--- !u!114 &1528250673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528250670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bdb2868d6064eec925b9ee17f4fc681, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterSpawner
+  monsterPrefab:
+  - {fileID: 1528250663}
+  route: {fileID: 1528250672}
+  laneSpacing: 0
+--- !u!1 &1528250674
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1528250675}
+  m_Layer: 0
+  m_Name: Bullet Test Templates
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1528250675
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528250674}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1528250661}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -706,4 +1162,5 @@ SceneRoots:
   - {fileID: 1002434650}
   - {fileID: 1528250653}
   - {fileID: 1202645088}
-  - {fileID: 1528250661}
+  - {fileID: 1528250671}
+  - {fileID: 1528250675}
