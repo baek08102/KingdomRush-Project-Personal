@@ -3,8 +3,12 @@ using UnityEngine;
 
 public class GuardSoldier : AlliedUnit
 {
+    private static readonly int UnitStateParameter = Animator.StringToHash("UnitState");
+
     public event Action<GuardSoldier> Died;
 
+    private Animator animator;
+    private SpriteRenderer spriteRenderer;
     private GuardTower tower;
     private Vector2 formationOffset;
     private Predicate<MonsterUnit> canEngage;
@@ -13,6 +17,12 @@ public class GuardSoldier : AlliedUnit
 
     public int CurrentHealth => Health;
     public bool IsDead => isDead;
+
+    private void Awake()
+    {
+        TryGetComponent(out animator);
+        TryGetComponent(out spriteRenderer);
+    }
 
     public void Initialize(GuardTower owner, Vector2 offset, bool enableLog)
     {
@@ -44,7 +54,18 @@ public class GuardSoldier : AlliedUnit
                 MoveTo(home);
         }
 
+        Vector3 previousPosition = WorldPosition;
         base.TickMovement();
+        Vector3 displacement = WorldPosition - previousPosition;
+
+        if (spriteRenderer != null && Mathf.Abs(displacement.x) > 0.0001f)
+            spriteRenderer.flipX = displacement.x < 0f;
+
+        if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
+        {
+            bool walking = CurrentState == State.Move && !displacement.Equals(Vector3.zero);
+            animator.SetInteger(UnitStateParameter, (int)(walking ? State.Move : State.Idle));
+        }
     }
 
     protected override MonsterUnit FindOpponent()
