@@ -1,9 +1,7 @@
-using System.Buffers.Text;
 using System.Collections.Generic;
 using Dreamteck.Splines;
-using Unity.VisualScripting;
+using Unity.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
 [RequireComponent(typeof(SplineFollower))]
 public class MonsterUnit : Units
@@ -14,19 +12,13 @@ public class MonsterUnit : Units
     private static readonly int AttackTrigger = Animator.StringToHash("Attack");
     private static readonly int IsDeadParameter = Animator.StringToHash("IsDead");
 
-    [SerializeField, Min(0f)] private float spriteWorldScale = 0.15f;
-
     private SplineComputer route;
     private SplineFollower follower;
     private Animator animator;
-    private Image image;
-    private MonsterOverlay overlay;
-    private Vector3 routePosition;
-    private Vector2 fieldPosition;
+    SpriteRenderer objRenderer;
     private float lateralOffset;
     private bool routeActive;
 
-    public override Vector3 WorldPosition => overlay != null ? routePosition : base.WorldPosition;
     protected override State UnengagedState => State.Move;
 
     public override void OnEnable()
@@ -34,11 +26,10 @@ public class MonsterUnit : Units
         base.OnEnable();
         animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.speed = 1f;
-        image = GetComponent<Image>();
 
         follower = GetComponent<SplineFollower>();
         follower.onEndReached += OnRouteEnd;
-        follower.onMotionApplied += OnRouteMotion;
+        objRenderer = GetComponent<SpriteRenderer>();
         ActiveMonsters.Add(this);
         ApplyRoute();
     }
@@ -49,18 +40,28 @@ public class MonsterUnit : Units
         if (follower != null)
         {
             follower.onEndReached -= OnRouteEnd;
-            follower.onMotionApplied -= OnRouteMotion;
             follower.follow = false;
         }
 
         base.OnDisable();
     }
 
-    public void InitializeRoute(SplineComputer spline, float offset, MonsterOverlay battlefieldOverlay = null)
+    private void LateUpdate()
+    {
+        if (!follower.follow) return;
+
+        float forward = follower.result.forward.x;
+        if (Mathf.Abs(forward) <= 0.01f) return;
+
+        bool faceLeft = forward < 0f;
+        if (objRenderer.flipX != faceLeft)
+            objRenderer.flipX = faceLeft;
+    }
+
+    public void InitializeRoute(SplineComputer spline, float offset)
     {
         route = spline;
         lateralOffset = offset;
-        overlay = battlefieldOverlay;
         if (isActiveAndEnabled) ApplyRoute();
     }
 
@@ -132,39 +133,13 @@ public class MonsterUnit : Units
         follower.followSpeed = (float)MoveSpeed * 0.1f;
         follower.direction = Spline.Direction.Forward;
         follower.motion.is2D = true;
-        follower.motion.applyPosition = overlay == null;
+        follower.motion.applyPosition = true;
         follower.motion.applyRotation = false;
         follower.motion.offset = new Vector2(lateralOffset, 0f);
         follower.preserveUniformSpeedWithOffset = true;
         follower.RebuildImmediate();
         follower.SetPercent(0.0);
-        UpdatePresentation();
         follower.follow = CurrentState == State.Move;
-    }
-
-    private void OnRouteMotion()
-    {
-        if (overlay == null) return;
-
-        SplineSample sample = follower.motion.splineResult;
-        routePosition = sample.position + sample.right * (lateralOffset * sample.size);
-        fieldPosition = overlay.WorldToFieldPosition(routePosition);
-    }
-
-    private void LateUpdate()
-    {
-        UpdatePresentation();
-    }
-
-    private void UpdatePresentation()
-    {
-        if (!routeActive || overlay == null || image == null || image.sprite == null) return;
-
-        Sprite sprite = image.sprite;
-        Vector2 spriteSize = sprite.rect.size;
-        RectTransform rect = image.rectTransform;
-        rect.pivot = sprite.pivot / spriteSize;
-        overlay.Place(rect, fieldPosition, spriteSize * (spriteWorldScale / sprite.pixelsPerUnit));
     }
 
     private void OnRouteEnd(double previousPercent)
