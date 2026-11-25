@@ -418,8 +418,8 @@ MonoBehaviour:
   respawnSeconds: 10
   movementRadius: 2.037037
   formationRadius: 0.2055556
-  level2Appearance: {fileID: 0}
-  level3Appearance: {fileID: 0}
+  level2Appearance: {fileID: 21300000, guid: f18b3911809c4ccfaa4c19855740dc99, type: 3}
+  level3Appearance: {fileID: 21300000, guid: deeb653eea4d4eafb2bcc4e96e60672a, type: 3}
   soldierPrefab: {fileID: 6957803768519584694, guid: 812829f2c4166374790d3daaf5bf0113, type: 3}
   worldRange: {fileID: 710024}
   worldRally: {fileID: 710027}

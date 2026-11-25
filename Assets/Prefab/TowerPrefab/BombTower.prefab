@@ -49,6 +49,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AttackTower
   towerData: {fileID: 11400000, guid: 620246d177a03b449a2b60c4e4b4ded8, type: 2}
   firePoint: {fileID: 110011}
+  level2Appearance: {fileID: 21300000, guid: 11fbc0fadc5d49fcb37f74704c59295b, type: 3}
+  level3Appearance: {fileID: 21300000, guid: 55e5d721b05a46a19901353b2fa794f2, type: 3}
   attackRangeRenderer: {fileID: 710012}
   showAttackRange: 1
   showDebugLog: 1
