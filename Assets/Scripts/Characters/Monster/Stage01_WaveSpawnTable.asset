@@ -15,10 +15,14 @@ MonoBehaviour:
   waves:
   - patterns:
     - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 3
       - prefab: {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
         count: 3
   - patterns:
-    - monsters: []
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 4
   - patterns:
     - monsters:
       - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
