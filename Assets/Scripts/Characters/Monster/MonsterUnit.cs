@@ -31,6 +31,7 @@ public class MonsterUnit : Units
     private bool hasReachedEnd;
 
     protected override State UnengagedState => State.Move;
+    internal bool IsFlying => data != null && data.isFlying;
 
     public override void OnEnable()
     {
@@ -88,14 +89,14 @@ public class MonsterUnit : Units
         Opponent is GuardSoldier guard && guard.OwnerTower == tower;
 
     internal static MonsterUnit FindClosestAvailable(Vector2 position, float range,
-        System.Predicate<MonsterUnit> canEngage = null, bool forSupport = false)
+        System.Predicate<MonsterUnit> canEngage = null, bool forSupport = false, bool canAttackFlying = true)
     {
         MonsterUnit closest = null;
         float closestDistanceSquared = range * range;
 
         foreach (MonsterUnit monster in ActiveMonsters)
         {
-            if (!monster.routeActive || !monster.isActiveAndEnabled)
+            if (!monster.routeActive || !monster.isActiveAndEnabled || (!canAttackFlying && monster.IsFlying))
                 continue;
 
             bool eligible = forSupport
