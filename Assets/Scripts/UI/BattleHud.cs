@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,6 +7,8 @@ using UnityEngine.UI;
 
 public sealed class BattleHud : MonoBehaviour
 {
+    private const float SpellReadyFlashDuration = 0.25f;
+
     [SerializeField] private GameManager gameManager;
     [SerializeField] private GoldWallet wallet;
     [SerializeField] private SpellController spells;
@@ -21,16 +24,22 @@ public sealed class BattleHud : MonoBehaviour
     private int selectedSpell = -1;
     private Color goldColor;
     private float goldFlashEnd;
-    private TMP_Text firstCooldown;
-    private TMP_Text secondCooldown;
+    private Sprite firstNormalSprite;
+    private Sprite secondNormalSprite;
+    private bool firstCoolingDown;
+    private bool secondCoolingDown;
+    private float firstReadyFlashEnd;
+    private float secondReadyFlashEnd;
+    private readonly List<RaycastResult> pointerHits = new();
+    private bool worldPress;
 
     internal static bool BlocksWorldInput => targetingHud != null || lastTargetingFrame == Time.frameCount;
 
     private void Awake()
     {
         goldColor = goldLabel.color;
-        firstCooldown = CreateCooldownLabel(firstSpell);
-        secondCooldown = CreateCooldownLabel(secondSpell);
+        firstNormalSprite = firstSpell.image != null ? firstSpell.image.sprite : null;
+        secondNormalSprite = secondSpell.image != null ? secondSpell.image.sprite : null;
     }
 
     private void OnEnable()
@@ -49,7 +58,10 @@ public sealed class BattleHud : MonoBehaviour
 
     private void OnDisable()
     {
+        firstCoolingDown = secondCoolingDown = false;
+        firstReadyFlashEnd = secondReadyFlashEnd = 0f;
         if (targetingHud == this) ClearTargeting();
+        else RefreshSpellSprites();
         wallet.BalanceChanged -= ShowGold;
         gameManager.StateChanged -= ShowBattleState;
         firstSpell.onClick.RemoveListener(SelectFirstSpell);
@@ -64,8 +76,9 @@ public sealed class BattleHud : MonoBehaviour
             goldFlashEnd = 0f;
         }
 
-        ShowCooldown(0, firstSpell, firstCooldown);
-        ShowCooldown(1, secondSpell, secondCooldown);
+        UpdateSpellButton(0, firstSpell, ref firstCoolingDown, ref firstReadyFlashEnd);
+        UpdateSpellButton(1, secondSpell, ref secondCoolingDown, ref secondReadyFlashEnd);
+        RefreshSpellSprites();
         if (selectedSpell < 0 || lastTargetingFrame == Time.frameCount) return;
 
         Mouse mouse = Mouse.current;
@@ -76,14 +89,36 @@ public sealed class BattleHud : MonoBehaviour
             return;
         }
 
-        if (!mouse.leftButton.wasReleasedThisFrame ||
-            (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()))
+        Vector2 pointer = mouse.position.ReadValue();
+        bool overUi = IsOverUi(pointer);
+        if (mouse.leftButton.wasPressedThisFrame) worldPress = !overUi;
+        bool cast = mouse.leftButton.wasReleasedThisFrame && worldPress;
+        if (mouse.leftButton.wasReleasedThisFrame) worldPress = false;
+        Ray ray = battleCamera.ScreenPointToRay(pointer);
+        if (overUi || !new Plane(Vector3.forward, Vector3.zero).Raycast(ray, out float distance))
+        {
+            spells.HidePreview();
             return;
+        }
 
-        Ray ray = battleCamera.ScreenPointToRay(mouse.position.ReadValue());
-        if (new Plane(Vector3.forward, Vector3.zero).Raycast(ray, out float distance) &&
-            spells.TryCast(selectedSpell, ray.GetPoint(distance)))
+        Vector2 position = ray.GetPoint(distance);
+        spells.UpdatePreview(selectedSpell, position);
+        if (cast && spells.TryCast(selectedSpell, position))
             ClearTargeting();
+    }
+
+    private bool IsOverUi(Vector2 position)
+    {
+        EventSystem events = EventSystem.current;
+        if (events == null) return false;
+
+        events.RaycastAll(new PointerEventData(events) { position = position }, pointerHits);
+        foreach (RaycastResult hit in pointerHits)
+        {
+            if (hit.module is GraphicRaycaster)
+                return true;
+        }
+        return false;
     }
 
     private void ShowBattleState()
@@ -113,49 +148,62 @@ public sealed class BattleHud : MonoBehaviour
 
     private void SelectSpell(int index)
     {
-        if (gameManager.IsFinished || !spells.IsReady(index)) return;
+        if (gameManager.IsFinished || GuardTower.BlocksWorldBuildInput || !spells.IsReady(index)) return;
         if (selectedSpell == index)
         {
             ClearTargeting();
             return;
         }
+        if (targetingHud != null && targetingHud != this)
+            targetingHud.ClearTargeting();
         targetingHud = this;
         selectedSpell = index;
+        worldPress = false;
         lastTargetingFrame = Time.frameCount;
+        RefreshSpellSelection();
     }
 
     private void ClearTargeting()
     {
         selectedSpell = -1;
+        worldPress = false;
         targetingHud = null;
         lastTargetingFrame = Time.frameCount;
+        spells.HidePreview();
+        RefreshSpellSelection();
     }
 
-    private void ShowCooldown(int index, Button button, TMP_Text label)
+    private void RefreshSpellSelection()
     {
-        button.interactable = !gameManager.IsFinished && spells.IsReady(index);
-        int seconds = Mathf.CeilToInt(spells.CooldownRemaining(index));
-        bool visible = seconds > 0 || selectedSpell == index;
-        label.enabled = visible;
-        if (!visible) return;
-        if (seconds > 0) label.SetText("{0}", seconds);
-        else label.text = "AIM";
+        RefreshSpellSprites();
+
+        GameObject focused = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        if (focused == firstSpell.gameObject || focused == secondSpell.gameObject)
+            EventSystem.current.SetSelectedGameObject(null);
     }
 
-    private TMP_Text CreateCooldownLabel(Button button)
+    private void UpdateSpellButton(int index, Button button, ref bool wasCoolingDown, ref float flashEnd)
     {
-        var label = new GameObject("Skill Status", typeof(RectTransform), typeof(TextMeshProUGUI))
-            .GetComponent<TextMeshProUGUI>();
-        RectTransform rect = label.rectTransform;
-        rect.SetParent(button.transform, false);
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        label.font = waveLabel.font;
-        label.fontSize = 28f;
-        label.alignment = TextAlignmentOptions.Center;
-        label.raycastTarget = false;
-        label.enabled = false;
-        return label;
+        bool ready = !gameManager.IsFinished && spells.IsReady(index);
+        bool coolingDown = spells.CooldownRemaining(index) > 0f;
+        if (!ready)
+            flashEnd = 0f;
+        else if (wasCoolingDown && !coolingDown)
+            flashEnd = Time.unscaledTime + SpellReadyFlashDuration;
+
+        wasCoolingDown = coolingDown;
+        button.interactable = ready;
+    }
+
+    private void RefreshSpellSprites()
+    {
+        SetSpellSprite(firstSpell, firstNormalSprite, selectedSpell == 0 || Time.unscaledTime < firstReadyFlashEnd);
+        SetSpellSprite(secondSpell, secondNormalSprite, selectedSpell == 1 || Time.unscaledTime < secondReadyFlashEnd);
+    }
+
+    private static void SetSpellSprite(Button button, Sprite normal, bool highlight)
+    {
+        if (button.image != null)
+            button.image.sprite = highlight ? button.spriteState.highlightedSprite ?? normal : normal;
     }
 }

@@ -8,17 +8,18 @@ public class TowerData : ScriptableObject
     [System.Serializable]
     public struct LevelStats
     {
+        [Min(0), Tooltip("이 레벨로 올릴 때 필요한 골드")] public int buildCost;
+        [Min(0)] public int sellPrice;
         [Min(0)] public int minDamage;
         [Min(0)] public int maxDamage;
         [Min(0.01f)] public float attackInterval;
         [Min(0f)] public float attackRange;
-        public Sprite appearance;
     }
 
     [Header("타워 정보")]
     public TowerType towerType;
     [SerializeField, Min(0)] private int buildCost;
-    [SerializeField, Min(0)] private int sellPrice;
+    [SerializeField, Min(0), Tooltip("Lv.1 타워를 판매할 때 받는 골드")] private int sellPrice;
 
     public int BuildCost => buildCost;
     public int SellPrice => sellPrice;
@@ -30,7 +31,7 @@ public class TowerData : ScriptableObject
     [Tooltip("월드 단위의 공격 반지름")]
     [Min(0f)] public float attackRange = 2.037037f;
 
-    [Header("공격 타워 업그레이드")]
+    [Header("타워 업그레이드")]
     public LevelStats level2;
     public LevelStats level3;
 
