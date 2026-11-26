@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,7 +14,6 @@ public sealed class GameManager : MonoBehaviour
     [SerializeField, Min(0f)] private float earlyStartWindow = 10f;
     [SerializeField, Min(0f)] private float earlyStartGoldPerSecond = 1f;
 
-    private readonly HashSet<MonsterUnit> waveMonsters = new();
     private double nextWaveAt;
     private int spawningWaves;
 
@@ -35,10 +33,24 @@ public sealed class GameManager : MonoBehaviour
 
     private void Awake() => Lives = Mathf.Max(1, startingLives);
 
+    private void OnEnable()
+    {
+        MonsterUnit.Died += OnMonsterDied;
+        MonsterUnit.ReachedEnd += OnMonsterReachedEnd;
+    }
+
+    private void OnDisable()
+    {
+        MonsterUnit.Died -= OnMonsterDied;
+        MonsterUnit.ReachedEnd -= OnMonsterReachedEnd;
+    }
+
     private void Update()
     {
         if (HasNextWave && CurrentWave > 0 && Time.timeAsDouble >= nextWaveAt)
             BeginWave(0);
+
+        TryCompleteStage();
     }
 
     public void StartNextWave()
@@ -71,42 +83,31 @@ public sealed class GameManager : MonoBehaviour
 
     private IEnumerator RunWave(int index)
     {
-        yield return waveSpawner.SpawnWave(index, TrackMonster, () => IsFinished);
+        yield return waveSpawner.SpawnWave(index, () => IsFinished);
         spawningWaves--;
-        TryCompleteStage();
     }
 
-    private void TrackMonster(MonsterUnit monster)
+    private void OnMonsterDied(Scene scene, int reward)
     {
-        waveMonsters.Add(monster);
-        monster.Exited += OnMonsterExited;
+        if (scene == gameObject.scene && !IsFinished)
+            wallet.Add(reward);
     }
 
-    private void OnMonsterExited(MonsterUnit monster, MonsterUnit.ExitReason reason)
+    private void OnMonsterReachedEnd(Scene scene)
     {
-        monster.Exited -= OnMonsterExited;
-        waveMonsters.Remove(monster);
-        if (IsFinished) return;
+        if (scene != gameObject.scene || IsFinished) return;
 
-        if (reason == MonsterUnit.ExitReason.Defeated) wallet.Add(monster.Reward);
-        if (reason == MonsterUnit.ExitReason.ReachedEnd)
-        {
-            Lives--;
-            if (Lives == 0)
-            {
-                SetState(BattleState.Defeat);
-                return;
-            }
+        Lives--;
+        if (Lives == 0)
+            SetState(BattleState.Defeat);
+        else
             StateChanged?.Invoke();
-        }
-
-        TryCompleteStage();
     }
 
     private void TryCompleteStage()
     {
         if (!IsFinished && CurrentWave > 0 && CurrentWave == TotalWaves &&
-            spawningWaves == 0 && waveMonsters.Count == 0 && Lives > 0)
+            spawningWaves == 0 && Lives > 0 && MonsterUnit.CountLivingInScene(gameObject.scene) == 0)
             SetState(BattleState.Victory);
     }
 
@@ -144,14 +145,5 @@ public sealed class GameManager : MonoBehaviour
                 return manager;
         }
         return null;
-    }
-
-    private void OnDestroy()
-    {
-        foreach (MonsterUnit monster in waveMonsters)
-        {
-            if (monster != null)
-                monster.Exited -= OnMonsterExited;
-        }
     }
 }
