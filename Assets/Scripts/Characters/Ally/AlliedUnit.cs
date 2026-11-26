@@ -11,6 +11,10 @@ public class AlliedUnit : Units
     protected float DetectionRange => detectionRange;
     protected virtual bool CanEngage => true;
     protected virtual Vector2? ReturnDestination => null;
+    private bool CanAttackFlying => data != null && data.canAttackFlying;
+
+    protected override bool CanEngageTarget(Units target) =>
+        target is not MonsterUnit monster || !monster.IsFlying || CanAttackFlying;
 
     public void MoveTo(Vector2 destination)
     {
@@ -48,7 +52,11 @@ public class AlliedUnit : Units
     }
 
     protected virtual MonsterUnit FindOpponent() =>
-        MonsterUnit.FindClosestAvailable(WorldPosition, detectionRange);
+        FindEngageableMonster(detectionRange);
+
+    protected MonsterUnit FindEngageableMonster(float range,
+        System.Predicate<MonsterUnit> canEngage = null, bool forSupport = false) =>
+        MonsterUnit.FindClosestAvailable(WorldPosition, range, canEngage, forSupport, CanAttackFlying);
 
     protected virtual bool TryEngageOpponent() =>
         HandleStateEvent(StateEvent.OpponentFound, FindOpponent());

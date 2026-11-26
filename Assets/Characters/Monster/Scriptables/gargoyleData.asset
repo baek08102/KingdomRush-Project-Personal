@@ -20,3 +20,4 @@ MonoBehaviour:
   moveSpeed: 3
   atkSpeed: 2
   reward: 10
+  isFlying: 1

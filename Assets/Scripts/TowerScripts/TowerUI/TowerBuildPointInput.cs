@@ -26,6 +26,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         private Vector2 visualCenter;
 
         public Collider2D Hitbox => hitbox;
+        public bool IsUnaffordable { get; set; }
 
         public void Initialize(bool darkenButton = false)
         {
@@ -56,7 +57,8 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         {
             bool isHovered = hovered == hitbox;
             bool isPressed = isHovered && pressed == hitbox;
-            Color tint = isPressed ? pressedTint : selected ? selectedTint : isHovered ? hoveredTint : Color.white;
+            Color tint = IsUnaffordable ? new Color(0.45f, 0.45f, 0.45f, 1f) :
+                isPressed ? pressedTint : selected ? selectedTint : isHovered ? hoveredTint : Color.white;
             if (buttonRenderers != null)
             {
                 for (int i = 0; i < buttonRenderers.Length; i++)
@@ -90,6 +92,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
 
     private PointerVisual[] choices;
     private Collider2D pressed;
+    private GoldWallet menuWallet;
     private readonly List<RaycastHit2D> pointerHits = new(6);
 
     private void Awake()
@@ -158,8 +161,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
                     else
                     {
                         if (openBuildMenu != null) openBuildMenu.CloseRing();
-                        openBuildMenu = this;
-                        buildRing.SetActive(true);
+                        OpenRing();
                     }
                 }
                 else if (buildRing.activeSelf && GetChoice(hovered) is TowerType type && towerBuildSpot.BuildTower(type))
@@ -232,9 +234,34 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         if (!canBuild) CloseRing();
     }
 
+    private void OpenRing()
+    {
+        openBuildMenu = this;
+        GameManager manager = GameManager.FindForScene(gameObject.scene);
+        menuWallet = manager != null ? manager.Wallet : null;
+        if (menuWallet != null) menuWallet.BalanceChanged += OnBalanceChanged;
+        RefreshChoices();
+        buildRing.SetActive(true);
+    }
+
+    private void OnBalanceChanged(int balance, int delta) => RefreshChoices();
+
+    private void RefreshChoices()
+    {
+        foreach (PointerVisual choice in choices)
+        {
+            TowerType? type = GetChoice(choice.Hitbox);
+            TowerData data = type.HasValue ? towerBuildSpot.GetTowerData(type.Value) : null;
+            choice.IsUnaffordable = menuWallet != null && data != null && menuWallet.Balance < data.BuildCost;
+            choice.Refresh(null, null, false);
+        }
+    }
+
     private void CloseRing()
     {
         if (openBuildMenu == this) openBuildMenu = null;
+        if (menuWallet != null) menuWallet.BalanceChanged -= OnBalanceChanged;
+        menuWallet = null;
         pressed = null;
         buildRing.SetActive(false);
     }
