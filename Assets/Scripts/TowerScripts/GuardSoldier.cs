@@ -4,15 +4,25 @@ using UnityEngine;
 public class GuardSoldier : AlliedUnit
 {
     private static readonly int UnitStateParameter = Animator.StringToHash("UnitState");
+    private static readonly int IdleAnimation = Animator.StringToHash("Base Layer.Idle");
+    private static readonly int WalkAnimation = Animator.StringToHash("Base Layer.Walk");
+    private static readonly int AttackAnimation = Animator.StringToHash("Base Layer.Attack");
+    private static readonly string[] UpgradeClipSuffixes = { "_Idle", "_Walk", "_Attack", "_Die" };
 
     public event Action<GuardSoldier> Died;
 
     private Animator animator;
+    private HealthBar healthBar;
     private GuardTower tower;
     private Vector2 formationOffset;
     private bool deathNotified;
+    private bool usesUpgradeController;
+    private Predicate<MonsterUnit> canEngageMonster;
+    private Predicate<MonsterUnit> canSupportMonster;
+    private float nextSupportSearchTime;
 
     public bool IsDead => isDead;
+    internal GuardTower OwnerTower => tower;
     protected override bool CanEngage => tower != null;
     protected override Vector2? ReturnDestination =>
         tower != null ? tower.GetFormationPosition(formationOffset) : (Vector2?)null;
@@ -20,11 +30,15 @@ public class GuardSoldier : AlliedUnit
     private void Awake()
     {
         TryGetComponent(out animator);
+        healthBar = GetComponentInChildren<HealthBar>(true);
+        canEngageMonster = monster => tower != null && tower.IsInMovementRange(monster.WorldPosition);
+        canSupportMonster = monster => canEngageMonster(monster) && monster.IsEngagedByGuardsFrom(tower);
     }
 
     public override void OnEnable()
     {
         base.OnEnable();
+        UpdateHealthBar();
         OnStateChanged(CurrentState);
     }
 
@@ -35,6 +49,50 @@ public class GuardSoldier : AlliedUnit
 
         State animationState = state == State.Ready ? State.Idle : state;
         animator.SetInteger(UnitStateParameter, (int)animationState);
+    }
+
+    internal void ApplyUpgrade(MonsterData soldierData, RuntimeAnimatorController controller)
+    {
+        if (isDead || soldierData == null || controller == null || animator == null)
+            return;
+
+        ApplyUnitData(soldierData);
+        usesUpgradeController = true;
+        animator.runtimeAnimatorController = controller;
+        OnStateChanged(CurrentState);
+        if (animator.isActiveAndEnabled)
+        {
+            int animation = CurrentState switch
+            {
+                State.Move => WalkAnimation,
+                State.Attack => AttackAnimation,
+                _ => IdleAnimation
+            };
+            animator.Play(animation, 0, 0f);
+            animator.Update(0f);
+        }
+        UpdateHealthBar();
+    }
+
+    internal static bool HasUpgradeAnimations(RuntimeAnimatorController controller)
+    {
+        if (controller == null) return false;
+
+        AnimationClip[] clips = controller.animationClips;
+        foreach (string suffix in UpgradeClipSuffixes)
+        {
+            if (!Array.Exists(clips, clip => clip != null && clip.name.EndsWith(suffix, StringComparison.Ordinal)))
+                return false;
+        }
+
+        return true;
+    }
+
+    protected override void OnAttackPerformed()
+    {
+        // Footmen과 Knights의 공격 클립은 한 번만 재생된다.
+        if (usesUpgradeController && animator != null && animator.isActiveAndEnabled)
+            animator.Play(AttackAnimation, 0, 0f);
     }
 
     public void Initialize(GuardTower owner, Vector2 offset, bool enableLog)
@@ -56,13 +114,47 @@ public class GuardSoldier : AlliedUnit
             MoveTo(destination);
     }
 
+    protected override void Update()
+    {
+        if (!isDead && IsSupportingOpponent && DetectionRange > 0f && Time.time >= nextSupportSearchTime)
+        {
+            nextSupportSearchTime = Time.time + 0.25f;
+            RedirectSupport(FindOpponent());
+        }
+
+        base.Update();
+    }
+
+    protected override MonsterUnit FindOpponent() =>
+        MonsterUnit.FindClosestAvailable(WorldPosition, DetectionRange, canEngageMonster);
+
+    protected override bool TryEngageOpponent() =>
+        base.TryEngageOpponent() ||
+        TrySupportOpponent(MonsterUnit.FindClosestAvailable(
+            WorldPosition, float.PositiveInfinity, canSupportMonster, forSupport: true));
+
+    public override void OnDamage(int damage, TowerDamageType damageType)
+    {
+        int previousHealth = Health;
+        base.OnDamage(damage, damageType);
+        if (!isDead && Health != previousHealth)
+            UpdateHealthBar();
+    }
+
     public override void OnDie()
     {
         if (isDead) return;
 
         base.OnDie();
+        UpdateHealthBar();
         NotifyDied();
         Destroy(gameObject, GetDeathAnimationDuration());
+    }
+
+    private void UpdateHealthBar()
+    {
+        if (healthBar != null)
+            healthBar.SetHealth(Health, MaxHealth);
     }
 
     private float GetDeathAnimationDuration()
@@ -73,7 +165,7 @@ public class GuardSoldier : AlliedUnit
 
         foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
         {
-            if (clip != null && clip.name == "GuardDie")
+            if (clip != null && clip.name.EndsWith("Die", StringComparison.Ordinal))
                 return clip.length / animator.speed;
         }
 

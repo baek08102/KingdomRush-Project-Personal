@@ -6,6 +6,17 @@ using UnityEngine.InputSystem;
 // 병사 3명(기본 설정)을 생성하고, 쓰러진 병사를 설정 시간 뒤 충원한다.
 public class GuardTower : MonoBehaviour
 {
+    [System.Serializable]
+    private struct SoldierUpgrade
+    {
+        [SerializeField] private MonsterData data;
+        [SerializeField] private RuntimeAnimatorController controller;
+
+        public bool IsValid => data != null && data.health > 0 && GuardSoldier.HasUpgradeAnimations(controller);
+
+        public void ApplyTo(GuardSoldier soldier) => soldier.ApplyUpgrade(data, controller);
+    }
+
     [Header("병영 데이터")]
     [SerializeField, Min(0)] private int buildCost = 70;
     [SerializeField, Range(1, 6)] private int soldierCount = 3;
@@ -16,6 +27,8 @@ public class GuardTower : MonoBehaviour
     [Header("업그레이드 외형")]
     [SerializeField] private Sprite level2Appearance;
     [SerializeField] private Sprite level3Appearance;
+    [SerializeField] private SoldierUpgrade footmen;
+    [SerializeField] private SoldierUpgrade knights;
 
     [Header("프리팹 및 집결 위치")]
     [SerializeField] private GuardSoldier soldierPrefab;
@@ -46,7 +59,10 @@ public class GuardTower : MonoBehaviour
         activeWorldRally != null || worldRallyInputFrame == Time.frameCount;
 
     internal int Level { get; private set; } = 1;
-    internal bool CanUpgrade => Level < 3;
+    internal bool CanUpgrade => Level < 3 && GetSoldierUpgrade(Level + 1).IsValid &&
+        soldierPrefab != null && soldierPrefab.TryGetComponent<Animator>(out _);
+
+    private SoldierUpgrade GetSoldierUpgrade(int level) => level == 2 ? footmen : knights;
 
     internal void Upgrade()
     {
@@ -57,6 +73,15 @@ public class GuardTower : MonoBehaviour
         if (appearance != null && transform.Find("Sprite") is Transform art &&
             art.TryGetComponent(out SpriteRenderer renderer))
             renderer.sprite = appearance;
+
+        if (soldiers == null) return;
+
+        SoldierUpgrade upgrade = GetSoldierUpgrade(Level);
+        foreach (GuardSoldier soldier in soldiers)
+        {
+            if (soldier != null && !soldier.IsDead)
+                upgrade.ApplyTo(soldier);
+        }
     }
 
     public bool IsInMovementRange(Vector2 position)
@@ -238,6 +263,8 @@ public class GuardTower : MonoBehaviour
         GuardSoldier soldier = Instantiate(soldierPrefab);
         if (!soldier.gameObject.activeSelf)
             soldier.gameObject.SetActive(true);
+        if (Level > 1)
+            GetSoldierUpgrade(Level).ApplyTo(soldier);
         soldier.name = $"GuardSoldier_{index + 1}";
         soldiers[index] = soldier;
         soldier.Died += OnSoldierDied;
@@ -245,7 +272,7 @@ public class GuardTower : MonoBehaviour
         soldier.Initialize(this, offset, showDebugLog);
 
         if (showDebugLog)
-            Debug.Log($"[GuardTower] {soldier.name} 소환 (Militia)", this);
+            Debug.Log($"[GuardTower] {soldier.name} 소환 (Lv.{Level})", this);
     }
 
     private Vector2 GetSlotOffset(int index)

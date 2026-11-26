@@ -8,6 +8,7 @@ public class AlliedUnit : Units
     private Vector2 moveDestination;
 
     protected override State UnengagedState => State.Ready;
+    protected float DetectionRange => detectionRange;
     protected virtual bool CanEngage => true;
     protected virtual Vector2? ReturnDestination => null;
 
@@ -19,13 +20,6 @@ public class AlliedUnit : Units
 
     protected override void TickMovement()
     {
-        if (!HasMoveOrder && CurrentState == State.Ready &&
-            ReturnDestination is Vector2 home &&
-            ((Vector2)WorldPosition - home).sqrMagnitude > 0.000001f)
-        {
-            MoveTo(home);
-        }
-
         if (HasMoveOrder)
         {
             if (MoveTowards(moveDestination))
@@ -36,11 +30,16 @@ public class AlliedUnit : Units
 
         if (Opponent == null)
         {
-            if (CurrentState != State.Ready || MoveSpeed <= 0f || detectionRange <= 0f || !CanEngage)
+            if (CurrentState != State.Ready)
                 return;
 
-            MonsterUnit target = FindOpponent();
-            if (!HandleStateEvent(StateEvent.OpponentFound, target)) return;
+            if (MoveSpeed <= 0f || detectionRange <= 0f || !CanEngage || !TryEngageOpponent())
+            {
+                if (ReturnDestination is Vector2 home &&
+                    ((Vector2)WorldPosition - home).sqrMagnitude > 0.000001f)
+                    MoveTo(home);
+                return;
+            }
         }
 
         Vector2 formationPosition = GetCombatPosition();
@@ -50,6 +49,9 @@ public class AlliedUnit : Units
 
     protected virtual MonsterUnit FindOpponent() =>
         MonsterUnit.FindClosestAvailable(WorldPosition, detectionRange);
+
+    protected virtual bool TryEngageOpponent() =>
+        HandleStateEvent(StateEvent.OpponentFound, FindOpponent());
 
     protected virtual Vector2 GetCombatPosition()
     {

@@ -29,13 +29,15 @@ public class MonsterUnit : Units
 
         Debug.Log($"[Goblin] Health: {Health} / MaxHealth: {MaxHealth}");
 
-        healthBar.SetHealth(Health, MaxHealth);
+        if (healthBar != null)
+            healthBar.SetHealth(Health, MaxHealth);
 
         animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.speed = 1f;
 
         follower = GetComponent<SplineFollower>();
         follower.onEndReached += OnRouteEnd;
+        road = FindFirstObjectByType<GuardRallyRoad>();
         objRenderer = GetComponent<SpriteRenderer>();
 
         ActiveMonsters.Add(this);
@@ -61,15 +63,24 @@ public class MonsterUnit : Units
         if (isActiveAndEnabled) ApplyRoute();
     }
 
-    internal static MonsterUnit FindClosestAvailable(Vector2 position, float range)
+    internal bool IsEngagedByGuardsFrom(GuardTower tower) =>
+        Opponent is GuardSoldier guard && guard.OwnerTower == tower;
+
+    internal static MonsterUnit FindClosestAvailable(Vector2 position, float range,
+        System.Predicate<MonsterUnit> canEngage = null, bool forSupport = false)
     {
         MonsterUnit closest = null;
         float closestDistanceSquared = range * range;
 
         foreach (MonsterUnit monster in ActiveMonsters)
         {
-            if (!monster.routeActive || monster.CurrentState != State.Move || monster.Opponent != null)
+            if (!monster.routeActive || !monster.isActiveAndEnabled)
                 continue;
+
+            bool eligible = forSupport
+                ? monster.Opponent is GuardSoldier && (monster.CurrentState == State.Idle || monster.CurrentState == State.Attack)
+                : monster.Opponent == null && monster.CurrentState == State.Move;
+            if (!eligible) continue;
 
             Vector2 monsterPosition = monster.WorldPosition;
             float distanceSquared = (monsterPosition - position).sqrMagnitude;
@@ -77,7 +88,8 @@ public class MonsterUnit : Units
                 (closest != null && distanceSquared == closestDistanceSquared))
                 continue;
 
-            if (monster.road == null || !monster.road.Contains(monsterPosition))
+            if (monster.road == null || !monster.road.Contains(monsterPosition) ||
+                (canEngage != null && !canEngage(monster)))
                 continue;
 
             closest = monster;
@@ -153,7 +165,8 @@ public class MonsterUnit : Units
     {
         base.OnDamage(damage, damageType);
 
-        healthBar.SetHealth(Health, MaxHealth);
+        if (healthBar != null)
+            healthBar.SetHealth(Health, MaxHealth);
 
         Debug.Log($"onDamage called {Health}");
     }

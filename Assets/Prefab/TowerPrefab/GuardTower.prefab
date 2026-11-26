@@ -422,6 +422,12 @@ MonoBehaviour:
   formationRadius: 0.2055556
   level2Appearance: {fileID: 21300000, guid: f18b3911809c4ccfaa4c19855740dc99, type: 3}
   level3Appearance: {fileID: 21300000, guid: deeb653eea4d4eafb2bcc4e96e60672a, type: 3}
+  footmen:
+    data: {fileID: 11400000, guid: 06c6eda9810ad8690cdf8aadd5a47af2, type: 2}
+    controller: {fileID: 9100000, guid: f6477a3ed19021788a43642fd9bc35f1, type: 2}
+  knights:
+    data: {fileID: 11400000, guid: 0edbfe8b3be37ed46ff728fb63c53f38, type: 2}
+    controller: {fileID: 9100000, guid: 512722af2345f97c1aea5b7b720e25e4, type: 2}
   soldierPrefab: {fileID: 6957803768519584694, guid: 812829f2c4166374790d3daaf5bf0113, type: 3}
   worldRange: {fileID: 710024}
   worldRally: {fileID: 710027}
