@@ -49,7 +49,7 @@ SortingGroup:
   m_Enabled: 1
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 90
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
 --- !u!114 &7128496136475607276
@@ -489,7 +489,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 145159587
   m_SortingLayer: 1
-  m_SortingOrder: 0
+  m_SortingOrder: 57
   m_MaskInteraction: 0
   m_Sprite: {fileID: -712979341544218847, guid: c1313b225dc245844b120c5ae74f603f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}

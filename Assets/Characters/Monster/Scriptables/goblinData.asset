@@ -12,11 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d3e8f2d0d1c4e34b9ac3c6932c0c8a5, type: 3}
   m_Name: goblinData
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
-  health: 20
+  health: 40
   atkMin: 1
   atkMax: 4
   physicalDefense: 0
   magicDefense: 0
-  moveSpeed: 3
+  moveSpeed: 3.5
   atkSpeed: 2
   reward: 3
+  recoverHealthOutOfCombat: 1
+  recoveryDelay: 5
+  recoveryAmount: 5
+  recoveryInterval: 1
