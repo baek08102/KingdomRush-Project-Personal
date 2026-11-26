@@ -64,8 +64,8 @@ public sealed class BattleHud : MonoBehaviour
         else RefreshSpellSprites();
         wallet.BalanceChanged -= ShowGold;
         gameManager.StateChanged -= ShowBattleState;
-        firstSpell.onClick.RemoveListener(SelectFirstSpell);
-        secondSpell.onClick.RemoveListener(SelectSecondSpell);
+        if (firstSpell != null) firstSpell.onClick.RemoveListener(SelectFirstSpell);
+        if (secondSpell != null) secondSpell.onClick.RemoveListener(SelectSecondSpell);
     }
 
     private void Update()
@@ -169,7 +169,7 @@ public sealed class BattleHud : MonoBehaviour
         worldPress = false;
         targetingHud = null;
         lastTargetingFrame = Time.frameCount;
-        spells.HidePreview();
+        if (spells != null) spells.HidePreview();
         RefreshSpellSelection();
     }
 
@@ -177,9 +177,13 @@ public sealed class BattleHud : MonoBehaviour
     {
         RefreshSpellSprites();
 
-        GameObject focused = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
-        if (focused == firstSpell.gameObject || focused == secondSpell.gameObject)
-            EventSystem.current.SetSelectedGameObject(null);
+        EventSystem events = EventSystem.current;
+        if (events == null) return;
+
+        GameObject focused = events.currentSelectedGameObject;
+        if (focused != null && ((firstSpell != null && focused == firstSpell.gameObject) ||
+                                (secondSpell != null && focused == secondSpell.gameObject)))
+            events.SetSelectedGameObject(null);
     }
 
     private void UpdateSpellButton(int index, Button button, ref bool wasCoolingDown, ref float flashEnd)
@@ -203,7 +207,7 @@ public sealed class BattleHud : MonoBehaviour
 
     private static void SetSpellSprite(Button button, Sprite normal, bool highlight)
     {
-        if (button.image != null)
+        if (button != null && button.image != null)
             button.image.sprite = highlight ? button.spriteState.highlightedSprite ?? normal : normal;
     }
 }

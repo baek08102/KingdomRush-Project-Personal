@@ -56,6 +56,15 @@ public abstract class Units : MonoBehaviour, IDamageable
         ReleaseOpponent();
     }
 
+    protected bool RestoreHealth(int amount)
+    {
+        if (isDead || !isActiveAndEnabled || amount <= 0 || Health >= MaxHealth)
+            return false;
+
+        Health += Mathf.Min(amount, MaxHealth - Health);
+        return true;
+    }
+
     protected virtual void Update()
     {
         if (isDead) return;

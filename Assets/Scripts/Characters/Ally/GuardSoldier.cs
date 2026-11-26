@@ -21,6 +21,8 @@ public class GuardSoldier : AlliedUnit
     private Predicate<MonsterUnit> canEngageMonster;
     private Predicate<MonsterUnit> canSupportMonster;
     private float nextSupportSearchTime;
+    private float? nextRecoveryTime;
+    private float reinforcementExpiry = float.PositiveInfinity;
 
     public bool IsDead => isDead;
     internal GuardTower OwnerTower => tower;
@@ -45,6 +47,8 @@ public class GuardSoldier : AlliedUnit
 
     protected override void OnStateChanged(State state)
     {
+        nextRecoveryTime = null;
+
         if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null)
             return;
 
@@ -109,9 +113,10 @@ public class GuardSoldier : AlliedUnit
             Debug.Log($"[GuardSoldier] {name} 생성 | HP {Health} | 공격력 {data.atkMin}~{data.atkMax}", this);
     }
 
-    internal void InitializeReinforcement(Vector2 position)
+    internal void InitializeReinforcement(Vector2 position, float lifetime)
     {
         deploymentPosition = position;
+        reinforcementExpiry = Time.time + lifetime;
         replayAttackAnimation = true;
     }
 
@@ -123,6 +128,14 @@ public class GuardSoldier : AlliedUnit
 
     protected override void Update()
     {
+        if (!isDead && Time.timeScale > 0f && Time.time >= reinforcementExpiry)
+        {
+            // OnDisable releases the engagement before the object is destroyed.
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+            return;
+        }
+
         if (!isDead && IsSupportingOpponent && DetectionRange > 0f && Time.time >= nextSupportSearchTime)
         {
             nextSupportSearchTime = Time.time + 0.25f;
@@ -130,6 +143,25 @@ public class GuardSoldier : AlliedUnit
         }
 
         base.Update();
+        UpdateRecovery();
+    }
+
+    private void UpdateRecovery()
+    {
+        // Ready is the unengaged state that plays the Idle animation.
+        if (data == null || !data.recoverHealthOutOfCombat || CurrentState != State.Ready ||
+            HasMoveOrder || Opponent != null || Health >= MaxHealth)
+        {
+            nextRecoveryTime = null;
+            return;
+        }
+
+        nextRecoveryTime ??= Time.time + Mathf.Max(0f, data.recoveryDelay);
+        if (Time.timeScale <= 0f || Time.time < nextRecoveryTime.Value || !RestoreHealth(data.recoveryAmount))
+            return;
+
+        UpdateHealthBar();
+        nextRecoveryTime = Health < MaxHealth ? Time.time + Mathf.Max(0.01f, data.recoveryInterval) : (float?)null;
     }
 
     protected override MonsterUnit FindOpponent() =>
@@ -147,7 +179,10 @@ public class GuardSoldier : AlliedUnit
         int previousHealth = Health;
         base.OnDamage(damage, damageType);
         if (!isDead && Health != previousHealth)
+        {
+            nextRecoveryTime = null;
             UpdateHealthBar();
+        }
     }
 
     public override void OnDie()

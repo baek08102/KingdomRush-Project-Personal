@@ -30,6 +30,7 @@ public sealed class SpellController : MonoBehaviour
     [SerializeField] private float markerRotationSpeed = 65f;
     [SerializeField] private GuardRallyRoad rallyRoad;
     [SerializeField] private GuardSoldier reinforcementPrefab;
+    [SerializeField, Min(0.01f)] private float reinforcementLifetime = 30f;
     [SerializeField] private Sprite reinforcementArrow;
     [SerializeField] private Sprite invalidPlacement;
     [SerializeField, Min(0.01f)] private float reinforcementArrowScale = 0.12f;
@@ -135,7 +136,7 @@ public sealed class SpellController : MonoBehaviour
         GuardSoldier soldier = Instantiate(reinforcementPrefab, position, Quaternion.identity);
         if (soldier.gameObject.scene != gameObject.scene)
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(soldier.gameObject, gameObject.scene);
-        soldier.InitializeReinforcement(position);
+        soldier.InitializeReinforcement(position, Mathf.Max(0.01f, reinforcementLifetime));
     }
 
     private void BuildPreview(int index)
