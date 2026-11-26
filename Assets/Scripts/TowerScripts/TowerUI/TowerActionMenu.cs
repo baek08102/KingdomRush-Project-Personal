@@ -56,7 +56,8 @@ public sealed class TowerActionMenu : MonoBehaviour
 
     private void OnMouseUpAsButton()
     {
-        if (menu == null || GuardTower.BlocksWorldBuildInput || lastActionFrame == Time.frameCount)
+        if (menu == null || GuardTower.BlocksWorldBuildInput || BattleHud.BlocksWorldInput ||
+            lastActionFrame == Time.frameCount)
             return;
 
         Mouse mouse = Mouse.current;
@@ -93,7 +94,7 @@ public sealed class TowerActionMenu : MonoBehaviour
             towerArt.color = Color.Lerp(normalTint, hoverTint, hoverWeight);
         }
 
-        if (openMenu != this || openedFrame == Time.frameCount)
+        if (openMenu != this || openedFrame == Time.frameCount || BattleHud.BlocksWorldInput)
             return;
 
         Mouse mouse = Mouse.current;
@@ -134,7 +135,12 @@ public sealed class TowerActionMenu : MonoBehaviour
         }
 
         Close();
-        if (action == menu.SellHitbox) Destroy(gameObject);
+        if (action == menu.SellHitbox)
+        {
+            GameManager manager = GameManager.FindForScene(gameObject.scene);
+            if (manager == null || manager.TrySellTower(gameObject))
+                Destroy(gameObject);
+        }
         else guardTower.BeginRallyPlacement();
     }
 

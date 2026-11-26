@@ -17,7 +17,11 @@ public class TowerData : ScriptableObject
 
     [Header("타워 정보")]
     public TowerType towerType;
-    [Min(0)] public int buildCost;
+    [SerializeField, Min(0)] private int buildCost;
+    [SerializeField, Min(0)] private int sellPrice;
+
+    public int BuildCost => buildCost;
+    public int SellPrice => sellPrice;
 
     [Header("기본 공격 능력치")]
     [Min(0)] public int minDamage;

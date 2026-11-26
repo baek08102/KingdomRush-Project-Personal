@@ -78,6 +78,10 @@ public sealed class TowerBuildPoint : MonoBehaviour
         };
         if (selectedPrefab == null) return false;
 
+        GameManager manager = GameManager.FindForScene(gameObject.scene);
+        if (manager != null && !manager.TryPurchaseTower(selectedPrefab))
+            return false;
+
         pendingTowerPrefab = selectedPrefab;
         constructionElapsed = 0f;
         SetProgress(0f);

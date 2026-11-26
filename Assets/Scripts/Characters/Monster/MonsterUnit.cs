@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using Dreamteck.Splines;
 using Unity.Collections;
@@ -6,11 +8,16 @@ using UnityEngine;
 [RequireComponent(typeof(SplineFollower))]
 public class MonsterUnit : Units
 {
+    public enum ExitReason { Defeated, ReachedEnd, Removed }
+
     private static readonly List<MonsterUnit> ActiveMonsters = new();
     internal static IReadOnlyList<MonsterUnit> ActiveUnits => ActiveMonsters;
     private static readonly int AttackTrigger = Animator.StringToHash("Attack");
     private static readonly int IsMovingParameter = Animator.StringToHash("IsMoving");
     private static readonly int IsDeadParameter = Animator.StringToHash("IsDead");
+    private static readonly int DeathStateTag = Animator.StringToHash("Death");
+    private const float DeathTransitionTimeout = 0.5f;
+    private const float DeathPoseHoldSeconds = 1f;
 
     private SplineComputer route;
     private SplineFollower follower;
@@ -20,11 +27,16 @@ public class MonsterUnit : Units
     private float lateralOffset;
     private bool routeActive;
     [SerializeField] private HealthBar healthBar;
+    private bool exitReported;
+
+    public int Reward => data != null ? data.reward : 0;
+    public event Action<MonsterUnit, ExitReason> Exited;
 
     protected override State UnengagedState => State.Move;
 
     public override void OnEnable()
     {
+        exitReported = false;
         base.OnEnable();
 
         Debug.Log($"[Goblin] Health: {Health} / MaxHealth: {MaxHealth}");
@@ -54,6 +66,7 @@ public class MonsterUnit : Units
         }
 
         base.OnDisable();
+        ReportExit(ExitReason.Removed);
     }
 
     public void InitializeRoute(SplineComputer spline, float offset)
@@ -119,10 +132,7 @@ public class MonsterUnit : Units
         animator.SetBool(IsDeadParameter, state == State.Die);
 
         if (state == State.Die)
-        {
             animator.ResetTrigger(AttackTrigger);
-            animator.speed = 0f;
-        }
     }
 
     private void ApplyRoute()
@@ -155,6 +165,7 @@ public class MonsterUnit : Units
 
         routeActive = false;
         follower.follow = false;
+        ReportExit(ExitReason.ReachedEnd);
         Destroy(gameObject);
     }
 
@@ -180,6 +191,33 @@ public class MonsterUnit : Units
     [ContextMenu("Call OnDie")]
     public override void OnDie()
     {
+        if (isDead) return;
+        routeActive = false;
         base.OnDie();
+        StartCoroutine(RemoveAfterDeathAnimation());
+        ReportExit(ExitReason.Defeated);
+    }
+
+    private IEnumerator RemoveAfterDeathAnimation()
+    {
+        float transitionDeadline = Time.time + DeathTransitionTimeout;
+        while (animator != null && animator.isActiveAndEnabled &&
+               animator.runtimeAnimatorController != null && animator.speed > 0f)
+        {
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+            if (state.tagHash == DeathStateTag ? state.normalizedTime >= 1f : Time.time >= transitionDeadline)
+                break;
+
+            yield return null;
+        }
+
+        Destroy(gameObject, DeathPoseHoldSeconds);
+    }
+
+    private void ReportExit(ExitReason reason)
+    {
+        if (exitReported) return;
+        exitReported = true;
+        Exited?.Invoke(this, reason);
     }
 }

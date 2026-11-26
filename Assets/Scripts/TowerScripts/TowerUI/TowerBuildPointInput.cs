@@ -106,7 +106,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
     private void Update()
     {
         RefreshAvailability();
-        if (GuardTower.BlocksWorldBuildInput || TowerActionMenu.BlocksBuildInput)
+        if (GuardTower.BlocksWorldBuildInput || TowerActionMenu.BlocksBuildInput || BattleHud.BlocksWorldInput)
         {
             CloseRing();
             buildPoint.Refresh(null, null, false);
