@@ -4734,12 +4734,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpellController
   spells:
   - damage: 35
-    radius: 1.5
+    radius: 0.8
     cooldown: 12
     damageType: 1
   - damage: 18
     radius: 2
-    cooldown: 8
+    cooldown: 10
     damageType: 0
   useTargetedSpells: 1
   meteorTarget: {fileID: 21300000, guid: 6de6602d938440ec882cb479f08054aa, type: 3}
