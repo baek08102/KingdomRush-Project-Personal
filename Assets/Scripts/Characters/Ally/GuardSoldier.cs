@@ -14,18 +14,21 @@ public class GuardSoldier : AlliedUnit
     private Animator animator;
     private HealthBar healthBar;
     private GuardTower tower;
+    private Vector2? deploymentPosition;
     private Vector2 formationOffset;
     private bool deathNotified;
-    private bool usesUpgradeController;
+    private bool replayAttackAnimation;
     private Predicate<MonsterUnit> canEngageMonster;
     private Predicate<MonsterUnit> canSupportMonster;
     private float nextSupportSearchTime;
+    private float? nextRecoveryTime;
+    private float reinforcementExpiry = float.PositiveInfinity;
 
     public bool IsDead => isDead;
     internal GuardTower OwnerTower => tower;
-    protected override bool CanEngage => tower != null;
+    protected override bool CanEngage => tower != null || deploymentPosition.HasValue;
     protected override Vector2? ReturnDestination =>
-        tower != null ? tower.GetFormationPosition(formationOffset) : (Vector2?)null;
+        tower != null ? tower.GetFormationPosition(formationOffset) : deploymentPosition;
 
     private void Awake()
     {
@@ -44,6 +47,8 @@ public class GuardSoldier : AlliedUnit
 
     protected override void OnStateChanged(State state)
     {
+        nextRecoveryTime = null;
+
         if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null)
             return;
 
@@ -57,7 +62,7 @@ public class GuardSoldier : AlliedUnit
             return;
 
         ApplyUnitData(soldierData);
-        usesUpgradeController = true;
+        replayAttackAnimation = true;
         animator.runtimeAnimatorController = controller;
         OnStateChanged(CurrentState);
         if (animator.isActiveAndEnabled)
@@ -90,8 +95,8 @@ public class GuardSoldier : AlliedUnit
 
     protected override void OnAttackPerformed()
     {
-        // Footmen과 Knights의 공격 클립은 한 번만 재생된다.
-        if (usesUpgradeController && animator != null && animator.isActiveAndEnabled)
+        // 한 번만 재생되는 공격 클립은 공격 주기마다 다시 시작한다.
+        if (replayAttackAnimation && animator != null && animator.isActiveAndEnabled)
             animator.Play(AttackAnimation, 0, 0f);
     }
 
@@ -108,6 +113,13 @@ public class GuardSoldier : AlliedUnit
             Debug.Log($"[GuardSoldier] {name} 생성 | HP {Health} | 공격력 {data.atkMin}~{data.atkMax}", this);
     }
 
+    internal void InitializeReinforcement(Vector2 position, float lifetime)
+    {
+        deploymentPosition = position;
+        reinforcementExpiry = Time.time + lifetime;
+        replayAttackAnimation = true;
+    }
+
     public void MoveToFormation()
     {
         if (ReturnDestination is Vector2 destination)
@@ -116,6 +128,14 @@ public class GuardSoldier : AlliedUnit
 
     protected override void Update()
     {
+        if (!isDead && Time.timeScale > 0f && Time.time >= reinforcementExpiry)
+        {
+            // OnDisable releases the engagement before the object is destroyed.
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+            return;
+        }
+
         if (!isDead && IsSupportingOpponent && DetectionRange > 0f && Time.time >= nextSupportSearchTime)
         {
             nextSupportSearchTime = Time.time + 0.25f;
@@ -123,22 +143,46 @@ public class GuardSoldier : AlliedUnit
         }
 
         base.Update();
+        UpdateRecovery();
+    }
+
+    private void UpdateRecovery()
+    {
+        // Ready is the unengaged state that plays the Idle animation.
+        if (data == null || !data.recoverHealthOutOfCombat || CurrentState != State.Ready ||
+            HasMoveOrder || Opponent != null || Health >= MaxHealth)
+        {
+            nextRecoveryTime = null;
+            return;
+        }
+
+        nextRecoveryTime ??= Time.time + Mathf.Max(0f, data.recoveryDelay);
+        if (Time.timeScale <= 0f || Time.time < nextRecoveryTime.Value || !RestoreHealth(data.recoveryAmount))
+            return;
+
+        UpdateHealthBar();
+        nextRecoveryTime = Health < MaxHealth ? Time.time + Mathf.Max(0.01f, data.recoveryInterval) : (float?)null;
     }
 
     protected override MonsterUnit FindOpponent() =>
-        MonsterUnit.FindClosestAvailable(WorldPosition, DetectionRange, canEngageMonster);
+        MonsterUnit.FindClosestAvailable(WorldPosition, DetectionRange,
+            deploymentPosition.HasValue ? null : canEngageMonster);
 
     protected override bool TryEngageOpponent() =>
         base.TryEngageOpponent() ||
         TrySupportOpponent(MonsterUnit.FindClosestAvailable(
-            WorldPosition, float.PositiveInfinity, canSupportMonster, forSupport: true));
+            WorldPosition, deploymentPosition.HasValue ? DetectionRange : float.PositiveInfinity,
+            deploymentPosition.HasValue ? null : canSupportMonster, forSupport: true));
 
     public override void OnDamage(int damage, TowerDamageType damageType)
     {
         int previousHealth = Health;
         base.OnDamage(damage, damageType);
         if (!isDead && Health != previousHealth)
+        {
+            nextRecoveryTime = null;
             UpdateHealthBar();
+        }
     }
 
     public override void OnDie()

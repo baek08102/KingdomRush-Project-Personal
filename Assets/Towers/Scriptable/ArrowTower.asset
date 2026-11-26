@@ -20,17 +20,19 @@ MonoBehaviour:
   attackInterval: 0.8
   attackRange: 2.037037
   level2:
+    buildCost: 110
+    sellPrice: 55
     minDamage: 7
     maxDamage: 11
     attackInterval: 0.6
     attackRange: 2.24
-    appearance: {fileID: 0}
   level3:
+    buildCost: 160
+    sellPrice: 80
     minDamage: 10
     maxDamage: 16
     attackInterval: 0.5
     attackRange: 2.44
-    appearance: {fileID: 0}
   bulletPrefab: {fileID: 110003, guid: e91272dcb1234c2e969e43c5eae2e4ae, type: 3}
   bulletSpeed: 8.5
   blastRadius: 0

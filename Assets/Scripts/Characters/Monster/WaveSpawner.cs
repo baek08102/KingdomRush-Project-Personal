@@ -34,7 +34,7 @@ public sealed class WaveSpawner : MonoBehaviour
         return true;
     }
 
-    public IEnumerator SpawnWave(int index, Action<MonsterUnit> onSpawn, Func<bool> shouldStop)
+    public IEnumerator SpawnWave(int index, Func<bool> shouldStop)
     {
         if (!TryGetSpawnableWave(index, out var wave))
             yield break;
@@ -55,8 +55,7 @@ public sealed class WaveSpawner : MonoBehaviour
                         yield return monsterWait;
                     if (shouldStop()) yield break;
 
-                    if (spawner.TrySpawn(entry.prefab, out MonsterUnit monster))
-                        onSpawn(monster);
+                    spawner.TrySpawn(entry.prefab, out _);
                     isFirstMonster = false;
                 }
             }

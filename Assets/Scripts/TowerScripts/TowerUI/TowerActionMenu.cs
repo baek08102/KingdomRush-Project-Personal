@@ -88,7 +88,7 @@ public sealed class TowerActionMenu : MonoBehaviour
     {
         if (towerArt != null && (hovered || hoverWeight > 0f))
         {
-            hoverWeight = GuardTower.BlocksWorldBuildInput ? 0f :
+            hoverWeight = GuardTower.BlocksWorldBuildInput || BattleHud.BlocksWorldInput ? 0f :
                 Mathf.MoveTowards(hoverWeight, hovered ? 1f : 0f, Time.unscaledDeltaTime * 12f);
             Color hoverTint = new(1f, 0.85f, 0.48f, normalTint.a);
             towerArt.color = Color.Lerp(normalTint, hoverTint, hoverWeight);

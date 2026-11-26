@@ -34,8 +34,6 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
 
         Level++;
         Sprite appearance = Level == 2 ? level2Appearance : level3Appearance;
-        if (appearance == null)
-            appearance = towerData.GetLevelStats(Level).appearance;
 
         if (appearance != null && transform.Find("Sprite") is Transform art &&
             art.TryGetComponent(out SpriteRenderer renderer))

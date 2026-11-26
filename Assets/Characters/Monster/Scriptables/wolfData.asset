@@ -17,6 +17,6 @@ MonoBehaviour:
   atkMax: 3
   physicalDefense: 0
   magicDefense: 0
-  moveSpeed: 3
+  moveSpeed: 5
   atkSpeed: 3
   reward: 8
