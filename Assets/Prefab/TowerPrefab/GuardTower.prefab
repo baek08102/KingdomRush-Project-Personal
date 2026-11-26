@@ -301,7 +301,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 25.838264, y: 25.838263, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 5327062001568593015}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -400,7 +400,7 @@ Transform:
   - {fileID: 710023}
   - {fileID: 710026}
   - {fileID: 710029}
-  - {fileID: 919003}
+  - {fileID: 255695}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &710020
@@ -433,6 +433,18 @@ MonoBehaviour:
   worldRally: {fileID: 710027}
   worldInvalidRally: {fileID: 710030}
   showDebugLog: 1
+--- !u!114 &919001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8338112008534028040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4703296682fc4c76b68965d08fe8a5ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerActionMenu
 --- !u!61 &710021
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -479,18 +491,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 135, y: 131}
   m_EdgeRadius: 0
---- !u!114 &919001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8338112008534028040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4703296682fc4c76b68965d08fe8a5ee, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::TowerActionMenu
 --- !u!1001 &919002
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -516,7 +516,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
---- !u!4 &919003 stripped
+--- !u!4 &255695 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 910101, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
   m_PrefabInstance: {fileID: 919002}

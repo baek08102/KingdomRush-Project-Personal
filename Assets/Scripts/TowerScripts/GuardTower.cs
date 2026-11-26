@@ -35,6 +35,7 @@ public class GuardTower : MonoBehaviour
     [SerializeField] private SpriteRenderer worldRange;
     [SerializeField] private SpriteRenderer worldRally;
     [SerializeField] private SpriteRenderer worldInvalidRally;
+    [SerializeField, Min(0f)] private float rallyPreviewRotationSpeed = 150f;
 
     [Header("디버그")]
     [SerializeField] private bool showDebugLog = true;
@@ -44,6 +45,8 @@ public class GuardTower : MonoBehaviour
     private bool initialized;
     private bool shuttingDown;
     private float invalidIndicatorUntil;
+    private Transform rallyPreviewRoot;
+    private SpriteRenderer rallyPreview;
     private static GuardTower activeWorldRally;
     private static int worldRallyInputFrame = -1;
     private Vector2 worldRallyPosition;
@@ -198,6 +201,26 @@ public class GuardTower : MonoBehaviour
         activeWorldRally = this;
         worldRallyInputFrame = Time.frameCount;
         SetWorldMarkers(true);
+        if (rallyPreview == null && worldRally.sprite != null)
+            CreateRallyPreview();
+    }
+
+    private void CreateRallyPreview()
+    {
+        rallyPreviewRoot = new GameObject("Rally Preview").transform;
+        rallyPreviewRoot.SetParent(transform, false);
+
+        var rotatingRing = new GameObject("Rotating Ring", typeof(SpriteRenderer));
+        rotatingRing.transform.SetParent(rallyPreviewRoot, false);
+        rallyPreview = rotatingRing.GetComponent<SpriteRenderer>();
+        rallyPreview.sprite = worldRally.sprite;
+        rallyPreview.sortingLayerName = "Tower";
+        rallyPreview.sortingOrder = 130;
+        rallyPreview.enabled = false;
+
+        // 원본 타원을 원으로 보정해 회전한 뒤, 부모에서 바닥 원근을 적용한다.
+        AttackTower.FitWorldSprite(rallyPreview, Vector2.one * 1.55f);
+        rallyPreviewRoot.localScale = new Vector3(1f, 0.56f, 1f);
     }
 
     private void UpdateWorldRally()
@@ -206,31 +229,34 @@ public class GuardTower : MonoBehaviour
             worldInvalidRally.enabled = false;
 
         Mouse mouse = Mouse.current;
-        if (mouse == null || worldRallyInputFrame == Time.frameCount)
-            return;
-
-        if (mouse.rightButton.wasPressedThisFrame)
+        Camera camera = Camera.main;
+        if (mouse == null || camera == null)
         {
-            EndRallyPlacement();
+            if (rallyPreview != null) rallyPreview.enabled = false;
             return;
         }
-
-        Camera camera = Camera.main;
-        if (!mouse.leftButton.wasReleasedThisFrame || camera == null)
-            return;
 
         Ray ray = camera.ScreenPointToRay(mouse.position.ReadValue());
         if (!new Plane(Vector3.forward, transform.position).Raycast(ray, out float distance))
-            return;
-
-        Vector3 position = ray.GetPoint(distance);
-        if (TryGetComponent(out Collider2D towerHitbox) && towerHitbox.OverlapPoint(position))
         {
-            EndRallyPlacement();
+            if (rallyPreview != null) rallyPreview.enabled = false;
             return;
         }
 
-        if (!CanDeployAt(position))
+        Vector3 position = ray.GetPoint(distance);
+        bool canDeploy = CanDeployAt(position);
+        if (rallyPreview != null)
+        {
+            rallyPreviewRoot.position = position;
+            rallyPreview.transform.Rotate(0f, 0f, -rallyPreviewRotationSpeed * Time.unscaledDeltaTime);
+            rallyPreview.color = new Color(1f, 1f, 1f, canDeploy ? 1f : 0.35f);
+            rallyPreview.enabled = true;
+        }
+
+        if (worldRallyInputFrame == Time.frameCount || !mouse.leftButton.wasReleasedThisFrame)
+            return;
+
+        if (!canDeploy)
         {
             if (worldInvalidRally != null)
             {
@@ -256,6 +282,8 @@ public class GuardTower : MonoBehaviour
         }
         if (!visible && worldInvalidRally != null)
             worldInvalidRally.enabled = false;
+        if (!visible && rallyPreview != null)
+            rallyPreview.enabled = false;
     }
 
     private void SpawnSoldier(int index)
