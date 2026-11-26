@@ -413,7 +413,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5597bf01bb346d4095f2e17552bd852, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuardTower
-  buildCost: 70
+  towerData: {fileID: 11400000, guid: d6b3edb9e82e8fd4588a6bc27ca1cda1, type: 2}
   soldierCount: 3
   respawnSeconds: 10
   movementRadius: 2.037037

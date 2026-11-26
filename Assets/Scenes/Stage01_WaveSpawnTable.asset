@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e78f97bcb02aca4dbc8b69d7ea1e802, type: 3}
+  m_Name: Stage01_WaveSpawnTable
+  m_EditorClassIdentifier: Assembly-CSharp::WaveSpawnTable
+  waves:
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 3
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 2
+      - prefab: {fileID: 6604219803623666425, guid: 780c269ef21d4ff43853f4528fee3163, type: 3}
+        count: 2
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 4
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 5
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 6
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 7
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 8
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+        count: 9

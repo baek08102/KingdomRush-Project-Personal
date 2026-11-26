@@ -4,10 +4,10 @@ using UnityEngine.InputSystem;
 
 // GuardTower 프리팹에 붙이는 병사 소환 및 충원 컴포넌트.
 // 병사 3명(기본 설정)을 생성하고, 쓰러진 병사를 설정 시간 뒤 충원한다.
-public class GuardTower : MonoBehaviour
+public class GuardTower : MonoBehaviour, ITowerDataProvider
 {
     [Header("병영 데이터")]
-    [SerializeField, Min(0)] private int buildCost = 70;
+    [SerializeField] private TowerData towerData;
     [SerializeField, Range(1, 6)] private int soldierCount = 3;
     [SerializeField, Min(0.1f)] private float respawnSeconds = 10f;
     [SerializeField, Min(0.01f)] private float movementRadius = 2.037037f;
@@ -39,7 +39,7 @@ public class GuardTower : MonoBehaviour
 
     private float MovementRadius => Mathf.Max(0.01f, movementRadius);
     private float FormationRadius => Mathf.Clamp(formationRadius, 0f, MovementRadius);
-    public int BuildCost => buildCost;
+    public TowerData Data => towerData;
     public Vector2 Center => transform.position;
     public Vector2 RallyPosition => worldRallyPosition;
     internal static bool BlocksWorldBuildInput =>
@@ -93,7 +93,7 @@ public class GuardTower : MonoBehaviour
 
     private void Update()
     {
-        if (activeWorldRally == this)
+        if (activeWorldRally == this && !BattleHud.BlocksWorldInput)
             UpdateWorldRally();
     }
 

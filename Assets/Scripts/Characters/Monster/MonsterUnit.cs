@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Dreamteck.Splines;
 using Unity.Collections;
@@ -6,6 +7,8 @@ using UnityEngine;
 [RequireComponent(typeof(SplineFollower))]
 public class MonsterUnit : Units
 {
+    public enum ExitReason { Defeated, ReachedEnd, Removed }
+
     private static readonly List<MonsterUnit> ActiveMonsters = new();
     internal static IReadOnlyList<MonsterUnit> ActiveUnits => ActiveMonsters;
     private static readonly int AttackTrigger = Animator.StringToHash("Attack");
@@ -18,11 +21,16 @@ public class MonsterUnit : Units
     private GuardRallyRoad road;
     private float lateralOffset;
     private bool routeActive;
+    private bool exitReported;
+
+    public int Reward => data != null ? data.reward : 0;
+    public event Action<MonsterUnit, ExitReason> Exited;
 
     protected override State UnengagedState => State.Move;
 
     public override void OnEnable()
     {
+        exitReported = false;
         base.OnEnable();
         animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.speed = 1f;
@@ -44,6 +52,7 @@ public class MonsterUnit : Units
         }
 
         base.OnDisable();
+        ReportExit(ExitReason.Removed);
     }
 
     public void InitializeRoute(SplineComputer spline, float offset)
@@ -135,6 +144,7 @@ public class MonsterUnit : Units
 
         routeActive = false;
         follower.follow = false;
+        ReportExit(ExitReason.ReachedEnd);
         Destroy(gameObject);
     }
 
@@ -156,6 +166,15 @@ public class MonsterUnit : Units
     [ContextMenu("Call OnDie")]
     public override void OnDie()
     {
+        if (isDead) return;
         base.OnDie();
+        ReportExit(ExitReason.Defeated);
+    }
+
+    private void ReportExit(ExitReason reason)
+    {
+        if (exitReported) return;
+        exitReported = true;
+        Exited?.Invoke(this, reason);
     }
 }

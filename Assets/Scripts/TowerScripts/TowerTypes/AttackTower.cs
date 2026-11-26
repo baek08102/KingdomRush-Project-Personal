@@ -3,11 +3,13 @@ using UnityEngine;
 
 // 화살, 마법, 폭탄 타워의 월드 사거리와 공격을 관리한다.
 [ExecuteAlways]
-public class AttackTower : MonoBehaviour
+public class AttackTower : MonoBehaviour, ITowerDataProvider
 {
     [Header("타워 데이터")]
     [SerializeField] private TowerData towerData;
     [SerializeField] private Transform firePoint;
+
+    public TowerData Data => towerData;
 
     [Header("업그레이드 외형")]
     [SerializeField] private Sprite level2Appearance;
@@ -112,7 +114,7 @@ public class AttackTower : MonoBehaviour
         {
             Debug.Log(
                 $"[{towerData.towerType}] 타워 활성화 | " +
-                $"비용: {towerData.buildCost}G | " +
+                $"비용: {towerData.BuildCost}G | " +
                 $"공격력: {towerData.minDamage}~{towerData.maxDamage} | " +
                 $"공격 주기: {towerData.attackInterval}초 | " +
                 $"피해 유형: {towerData.damageType}", this);
