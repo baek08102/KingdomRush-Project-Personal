@@ -24,3 +24,4 @@ MonoBehaviour:
   recoveryDelay: 5
   recoveryAmount: 5
   recoveryInterval: 1
+  isFlying: 1
