@@ -4742,9 +4742,17 @@ MonoBehaviour:
     cooldown: 8
     damageType: 0
   useTargetedSpells: 1
-  meteorTarget: {fileID: 0}
-  meteorFall: []
-  meteorImpact: []
+  meteorTarget: {fileID: 21300000, guid: 6de6602d938440ec882cb479f08054aa, type: 3}
+  meteorFall:
+  - {fileID: -2862451473699441162, guid: d9a54125c40b4ad3aa7b0d735657a28b, type: 3}
+  - {fileID: -4303733618897904693, guid: d9a54125c40b4ad3aa7b0d735657a28b, type: 3}
+  - {fileID: -4593045538310630708, guid: d9a54125c40b4ad3aa7b0d735657a28b, type: 3}
+  - {fileID: 8160898122529782342, guid: d9a54125c40b4ad3aa7b0d735657a28b, type: 3}
+  meteorImpact:
+  - {fileID: 1823952759819364610, guid: 37c7d8ae8a0a46319b6d393e5967b61f, type: 3}
+  - {fileID: 4632312885255991916, guid: 37c7d8ae8a0a46319b6d393e5967b61f, type: 3}
+  - {fileID: -4949890251790174948, guid: 37c7d8ae8a0a46319b6d393e5967b61f, type: 3}
+  - {fileID: -9132981346677560655, guid: 37c7d8ae8a0a46319b6d393e5967b61f, type: 3}
   meteorBlastRadius: 0.55
   meteorFallSpeed: 9
   meteorInterval: 0.14
