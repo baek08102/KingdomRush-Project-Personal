@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TowerData
   towerType: 2
   buildCost: 125
+  sellPrice: 62
   minDamage: 8
   maxDamage: 15
   attackInterval: 3

@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using Dreamteck.Splines;
 using Unity.Collections;
@@ -6,11 +8,16 @@ using UnityEngine;
 [RequireComponent(typeof(SplineFollower))]
 public class MonsterUnit : Units
 {
+    public enum ExitReason { Defeated, ReachedEnd, Removed }
+
     private static readonly List<MonsterUnit> ActiveMonsters = new();
     internal static IReadOnlyList<MonsterUnit> ActiveUnits => ActiveMonsters;
     private static readonly int AttackTrigger = Animator.StringToHash("Attack");
     private static readonly int IsMovingParameter = Animator.StringToHash("IsMoving");
     private static readonly int IsDeadParameter = Animator.StringToHash("IsDead");
+    private static readonly int DeathStateTag = Animator.StringToHash("Death");
+    private const float DeathTransitionTimeout = 0.5f;
+    private const float DeathPoseHoldSeconds = 1f;
 
     private SplineComputer route;
     private SplineFollower follower;
@@ -20,22 +27,29 @@ public class MonsterUnit : Units
     private float lateralOffset;
     private bool routeActive;
     [SerializeField] private HealthBar healthBar;
+    private bool exitReported;
+
+    public int Reward => data != null ? data.reward : 0;
+    public event Action<MonsterUnit, ExitReason> Exited;
 
     protected override State UnengagedState => State.Move;
 
     public override void OnEnable()
     {
+        exitReported = false;
         base.OnEnable();
 
         Debug.Log($"[Goblin] Health: {Health} / MaxHealth: {MaxHealth}");
 
-        healthBar.SetHealth(Health, MaxHealth);
+        if (healthBar != null)
+            healthBar.SetHealth(Health, MaxHealth);
 
         animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.speed = 1f;
 
         follower = GetComponent<SplineFollower>();
         follower.onEndReached += OnRouteEnd;
+        road = FindFirstObjectByType<GuardRallyRoad>();
         objRenderer = GetComponent<SpriteRenderer>();
 
         ActiveMonsters.Add(this);
@@ -52,6 +66,7 @@ public class MonsterUnit : Units
         }
 
         base.OnDisable();
+        ReportExit(ExitReason.Removed);
     }
 
     public void InitializeRoute(SplineComputer spline, float offset)
@@ -61,15 +76,24 @@ public class MonsterUnit : Units
         if (isActiveAndEnabled) ApplyRoute();
     }
 
-    internal static MonsterUnit FindClosestAvailable(Vector2 position, float range)
+    internal bool IsEngagedByGuardsFrom(GuardTower tower) =>
+        Opponent is GuardSoldier guard && guard.OwnerTower == tower;
+
+    internal static MonsterUnit FindClosestAvailable(Vector2 position, float range,
+        System.Predicate<MonsterUnit> canEngage = null, bool forSupport = false)
     {
         MonsterUnit closest = null;
         float closestDistanceSquared = range * range;
 
         foreach (MonsterUnit monster in ActiveMonsters)
         {
-            if (!monster.routeActive || monster.CurrentState != State.Move || monster.Opponent != null)
+            if (!monster.routeActive || !monster.isActiveAndEnabled)
                 continue;
+
+            bool eligible = forSupport
+                ? monster.Opponent is GuardSoldier && (monster.CurrentState == State.Idle || monster.CurrentState == State.Attack)
+                : monster.Opponent == null && monster.CurrentState == State.Move;
+            if (!eligible) continue;
 
             Vector2 monsterPosition = monster.WorldPosition;
             float distanceSquared = (monsterPosition - position).sqrMagnitude;
@@ -77,7 +101,8 @@ public class MonsterUnit : Units
                 (closest != null && distanceSquared == closestDistanceSquared))
                 continue;
 
-            if (monster.road == null || !monster.road.Contains(monsterPosition))
+            if (monster.road == null || !monster.road.Contains(monsterPosition) ||
+                (canEngage != null && !canEngage(monster)))
                 continue;
 
             closest = monster;
@@ -107,10 +132,7 @@ public class MonsterUnit : Units
         animator.SetBool(IsDeadParameter, state == State.Die);
 
         if (state == State.Die)
-        {
             animator.ResetTrigger(AttackTrigger);
-            animator.speed = 0f;
-        }
     }
 
     private void ApplyRoute()
@@ -143,6 +165,7 @@ public class MonsterUnit : Units
 
         routeActive = false;
         follower.follow = false;
+        ReportExit(ExitReason.ReachedEnd);
         Destroy(gameObject);
     }
 
@@ -153,7 +176,8 @@ public class MonsterUnit : Units
     {
         base.OnDamage(damage, damageType);
 
-        healthBar.SetHealth(Health, MaxHealth);
+        if (healthBar != null)
+            healthBar.SetHealth(Health, MaxHealth);
 
         Debug.Log($"onDamage called {Health}");
     }
@@ -167,6 +191,33 @@ public class MonsterUnit : Units
     [ContextMenu("Call OnDie")]
     public override void OnDie()
     {
+        if (isDead) return;
+        routeActive = false;
         base.OnDie();
+        StartCoroutine(RemoveAfterDeathAnimation());
+        ReportExit(ExitReason.Defeated);
+    }
+
+    private IEnumerator RemoveAfterDeathAnimation()
+    {
+        float transitionDeadline = Time.time + DeathTransitionTimeout;
+        while (animator != null && animator.isActiveAndEnabled &&
+               animator.runtimeAnimatorController != null && animator.speed > 0f)
+        {
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+            if (state.tagHash == DeathStateTag ? state.normalizedTime >= 1f : Time.time >= transitionDeadline)
+                break;
+
+            yield return null;
+        }
+
+        Destroy(gameObject, DeathPoseHoldSeconds);
+    }
+
+    private void ReportExit(ExitReason reason)
+    {
+        if (exitReported) return;
+        exitReported = true;
+        Exited?.Invoke(this, reason);
     }
 }
