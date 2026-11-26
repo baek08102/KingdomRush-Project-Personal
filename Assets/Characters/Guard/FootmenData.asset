@@ -20,3 +20,7 @@ MonoBehaviour:
   moveSpeed: 1.111111
   atkSpeed: 1
   reward: 0
+  recoverHealthOutOfCombat: 1
+  recoveryDelay: 5
+  recoveryAmount: 5
+  recoveryInterval: 1
