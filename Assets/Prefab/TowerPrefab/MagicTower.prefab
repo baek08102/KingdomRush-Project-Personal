@@ -31,25 +31,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6315350915738409372}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &710005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5819398764178818846}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f82a0a8f8b0f02c4e8e3444c17bf46c1, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AttackTower
-  towerData: {fileID: 11400000, guid: 5e3b5fe7e01dbc94382868bb963f027e, type: 2}
-  firePoint: {fileID: 110011}
-  level2Appearance: {fileID: 21300000, guid: a4885829517444998d7a35d3892756bc, type: 3}
-  level3Appearance: {fileID: 21300000, guid: 75d1f7f5cd06456fa8e0d8d1a567d141, type: 3}
-  attackRangeRenderer: {fileID: 710008}
-  showAttackRange: 1
-  showDebugLog: 1
 --- !u!1 &710006
 GameObject:
   m_ObjectHideFlags: 0
@@ -175,9 +156,40 @@ Transform:
   - {fileID: 2425329677034963214}
   - {fileID: 710007}
   - {fileID: 110011}
-  - {fileID: 919003}
+  - {fileID: 255695}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &710005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5819398764178818846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f82a0a8f8b0f02c4e8e3444c17bf46c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackTower
+  towerData: {fileID: 11400000, guid: 5e3b5fe7e01dbc94382868bb963f027e, type: 2}
+  firePoint: {fileID: 110011}
+  level2Appearance: {fileID: 21300000, guid: a4885829517444998d7a35d3892756bc, type: 3}
+  level3Appearance: {fileID: 21300000, guid: 75d1f7f5cd06456fa8e0d8d1a567d141, type: 3}
+  attackRangeRenderer: {fileID: 710008}
+  showAttackRange: 1
+  showDebugLog: 1
+--- !u!114 &919001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5819398764178818846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4703296682fc4c76b68965d08fe8a5ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerActionMenu
 --- !u!1 &6876665480581088646
 GameObject:
   m_ObjectHideFlags: 0
@@ -269,18 +281,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &919001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5819398764178818846}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4703296682fc4c76b68965d08fe8a5ee, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::TowerActionMenu
 --- !u!1001 &919002
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -297,12 +297,20 @@ PrefabInstance:
       propertyPath: m_LocalScale.y
       value: 108
       objectReference: {fileID: 0}
+    - target: {fileID: 910141, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 910171, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
---- !u!4 &919003 stripped
+--- !u!4 &255695 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 910101, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
   m_PrefabInstance: {fileID: 919002}

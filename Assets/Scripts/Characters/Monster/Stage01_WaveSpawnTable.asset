@@ -17,29 +17,57 @@ MonoBehaviour:
     - monsters:
       - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
         count: 3
-      - prefab: {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
-        count: 3
-  - patterns:
     - monsters:
       - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
         count: 4
-  - patterns:
     - monsters:
-      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+      - prefab: {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
         count: 5
   - patterns:
     - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
+        count: 5
       - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
-        count: 6
-  - patterns:
+        count: 12
     - monsters:
-      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
+      - prefab: {fileID: 6604219803623666425, guid: 9c51e7c5385ec484a84630d054312814, type: 3}
         count: 7
   - patterns:
     - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 780c269ef21d4ff43853f4528fee3163, type: 3}
+        count: 12
+    - monsters:
       - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
         count: 8
+      - prefab: {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
+        count: 4
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: ed7733774b540334783b05edb048a822, type: 3}
+        count: 15
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 780c269ef21d4ff43853f4528fee3163, type: 3}
+        count: 20
+  - patterns:
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: ed7733774b540334783b05edb048a822, type: 3}
+        count: 12
+      - prefab: {fileID: 6604219803623666425, guid: 780c269ef21d4ff43853f4528fee3163, type: 3}
+        count: 12
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
+        count: 10
   - patterns:
     - monsters:
       - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
-        count: 9
+        count: 20
+      - prefab: {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
+        count: 10
+      - prefab: {fileID: 6604219803623666425, guid: 9c51e7c5385ec484a84630d054312814, type: 3}
+        count: 8
+    - monsters:
+      - prefab: {fileID: 6604219803623666425, guid: 780c269ef21d4ff43853f4528fee3163, type: 3}
+        count: 20
+      - prefab: {fileID: 6604219803623666425, guid: ed7733774b540334783b05edb048a822, type: 3}
+        count: 15

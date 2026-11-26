@@ -4780,7 +4780,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveSpawner
   spawner: {fileID: 1715510221}
   spawnTable: {fileID: 11400000, guid: c935cf23da046f14fbb4b6ae4816042a, type: 2}
-  monsterInterval: 0.3
+  monsterInterval: 1.2
 --- !u!114 &1346136093
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4809,7 +4809,7 @@ MonoBehaviour:
   waveSpawner: {fileID: 1346136092}
   wallet: {fileID: 1346136093}
   startingLives: 20
-  waveDuration: 50
+  waveDuration: 35
   earlyStartWindow: 10
   earlyStartGoldPerSecond: 1
 --- !u!4 &1346136095

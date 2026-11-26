@@ -432,6 +432,7 @@ MonoBehaviour:
   worldRange: {fileID: 710024}
   worldRally: {fileID: 710027}
   worldInvalidRally: {fileID: 710030}
+  rallyPreviewRotationSpeed: 150
   showDebugLog: 1
 --- !u!114 &919001
 MonoBehaviour:
@@ -507,9 +508,29 @@ PrefabInstance:
       propertyPath: m_LocalScale.y
       value: 108
       objectReference: {fileID: 0}
+    - target: {fileID: 910141, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 910171, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 910180, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 910201, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 910201, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 910201, guid: ba29ebf280a745d3a8153d1501d31d83, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.01
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

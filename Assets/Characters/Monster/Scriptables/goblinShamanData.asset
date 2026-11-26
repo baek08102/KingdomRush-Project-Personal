@@ -10,13 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d3e8f2d0d1c4e34b9ac3c6932c0c8a5, type: 3}
-  m_Name: GoblinShamanData
+  m_Name: goblinShamanData
   m_EditorClassIdentifier: Assembly-CSharp::MonsterData
-  health: 60
+  health: 100
   atkMin: 3
   atkMax: 5
   physicalDefense: 0
   magicDefense: 3
-  moveSpeed: 2
+  moveSpeed: 4
   atkSpeed: 2
   reward: 10
+  recoverHealthOutOfCombat: 1
+  recoveryDelay: 5
+  recoveryAmount: 5
+  recoveryInterval: 1
