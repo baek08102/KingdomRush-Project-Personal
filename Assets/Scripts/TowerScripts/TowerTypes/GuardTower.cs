@@ -6,6 +6,17 @@ using UnityEngine.InputSystem;
 // 병사 3명(기본 설정)을 생성하고, 쓰러진 병사를 설정 시간 뒤 충원한다.
 public class GuardTower : MonoBehaviour, ITowerDataProvider
 {
+    [System.Serializable]
+    private struct SoldierUpgrade
+    {
+        [SerializeField] private MonsterData data;
+        [SerializeField] private RuntimeAnimatorController controller;
+
+        public bool IsValid => data != null && data.health > 0 && GuardSoldier.HasUpgradeAnimations(controller);
+
+        public void ApplyTo(GuardSoldier soldier) => soldier.ApplyUpgrade(data, controller);
+    }
+
     [Header("병영 데이터")]
     [SerializeField] private TowerData towerData;
     [SerializeField, Range(1, 6)] private int soldierCount = 3;
@@ -16,12 +27,15 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
     [Header("업그레이드 외형")]
     [SerializeField] private Sprite level2Appearance;
     [SerializeField] private Sprite level3Appearance;
+    [SerializeField] private SoldierUpgrade footmen;
+    [SerializeField] private SoldierUpgrade knights;
 
     [Header("프리팹 및 집결 위치")]
     [SerializeField] private GuardSoldier soldierPrefab;
     [SerializeField] private SpriteRenderer worldRange;
     [SerializeField] private SpriteRenderer worldRally;
     [SerializeField] private SpriteRenderer worldInvalidRally;
+    [SerializeField, Min(0f)] private float rallyPreviewRotationSpeed = 150f;
 
     [Header("디버그")]
     [SerializeField] private bool showDebugLog = true;
@@ -31,6 +45,8 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
     private bool initialized;
     private bool shuttingDown;
     private float invalidIndicatorUntil;
+    private Transform rallyPreviewRoot;
+    private SpriteRenderer rallyPreview;
     private static GuardTower activeWorldRally;
     private static int worldRallyInputFrame = -1;
     private Vector2 worldRallyPosition;
@@ -46,7 +62,10 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         activeWorldRally != null || worldRallyInputFrame == Time.frameCount;
 
     internal int Level { get; private set; } = 1;
-    internal bool CanUpgrade => Level < 3;
+    internal bool CanUpgrade => Level < 3 && GetSoldierUpgrade(Level + 1).IsValid &&
+        soldierPrefab != null && soldierPrefab.TryGetComponent<Animator>(out _);
+
+    private SoldierUpgrade GetSoldierUpgrade(int level) => level == 2 ? footmen : knights;
 
     internal void Upgrade()
     {
@@ -57,6 +76,15 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         if (appearance != null && transform.Find("Sprite") is Transform art &&
             art.TryGetComponent(out SpriteRenderer renderer))
             renderer.sprite = appearance;
+
+        if (soldiers == null) return;
+
+        SoldierUpgrade upgrade = GetSoldierUpgrade(Level);
+        foreach (GuardSoldier soldier in soldiers)
+        {
+            if (soldier != null && !soldier.IsDead)
+                upgrade.ApplyTo(soldier);
+        }
     }
 
     public bool IsInMovementRange(Vector2 position)
@@ -173,6 +201,26 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         activeWorldRally = this;
         worldRallyInputFrame = Time.frameCount;
         SetWorldMarkers(true);
+        if (rallyPreview == null && worldRally.sprite != null)
+            CreateRallyPreview();
+    }
+
+    private void CreateRallyPreview()
+    {
+        rallyPreviewRoot = new GameObject("Rally Preview").transform;
+        rallyPreviewRoot.SetParent(transform, false);
+
+        var rotatingRing = new GameObject("Rotating Ring", typeof(SpriteRenderer));
+        rotatingRing.transform.SetParent(rallyPreviewRoot, false);
+        rallyPreview = rotatingRing.GetComponent<SpriteRenderer>();
+        rallyPreview.sprite = worldRally.sprite;
+        rallyPreview.sortingLayerName = "Tower";
+        rallyPreview.sortingOrder = 130;
+        rallyPreview.enabled = false;
+
+        // 원본 타원을 원으로 보정해 회전한 뒤, 부모에서 바닥 원근을 적용한다.
+        AttackTower.FitWorldSprite(rallyPreview, Vector2.one * 1.55f);
+        rallyPreviewRoot.localScale = new Vector3(1f, 0.56f, 1f);
     }
 
     private void UpdateWorldRally()
@@ -181,25 +229,34 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
             worldInvalidRally.enabled = false;
 
         Mouse mouse = Mouse.current;
-        if (mouse == null || worldRallyInputFrame == Time.frameCount)
-            return;
-
-        if (mouse.rightButton.wasPressedThisFrame)
+        Camera camera = Camera.main;
+        if (mouse == null || camera == null)
         {
-            EndRallyPlacement();
+            if (rallyPreview != null) rallyPreview.enabled = false;
             return;
         }
 
-        Camera camera = Camera.main;
-        if (!mouse.leftButton.wasReleasedThisFrame || camera == null)
-            return;
-
         Ray ray = camera.ScreenPointToRay(mouse.position.ReadValue());
         if (!new Plane(Vector3.forward, transform.position).Raycast(ray, out float distance))
+        {
+            if (rallyPreview != null) rallyPreview.enabled = false;
             return;
+        }
 
         Vector3 position = ray.GetPoint(distance);
-        if (!CanDeployAt(position))
+        bool canDeploy = CanDeployAt(position);
+        if (rallyPreview != null)
+        {
+            rallyPreviewRoot.position = position;
+            rallyPreview.transform.Rotate(0f, 0f, -rallyPreviewRotationSpeed * Time.unscaledDeltaTime);
+            rallyPreview.color = new Color(1f, 1f, 1f, canDeploy ? 1f : 0.35f);
+            rallyPreview.enabled = true;
+        }
+
+        if (worldRallyInputFrame == Time.frameCount || !mouse.leftButton.wasReleasedThisFrame)
+            return;
+
+        if (!canDeploy)
         {
             if (worldInvalidRally != null)
             {
@@ -225,6 +282,8 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         }
         if (!visible && worldInvalidRally != null)
             worldInvalidRally.enabled = false;
+        if (!visible && rallyPreview != null)
+            rallyPreview.enabled = false;
     }
 
     private void SpawnSoldier(int index)
@@ -232,6 +291,8 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         GuardSoldier soldier = Instantiate(soldierPrefab);
         if (!soldier.gameObject.activeSelf)
             soldier.gameObject.SetActive(true);
+        if (Level > 1)
+            GetSoldierUpgrade(Level).ApplyTo(soldier);
         soldier.name = $"GuardSoldier_{index + 1}";
         soldiers[index] = soldier;
         soldier.Died += OnSoldierDied;
@@ -239,7 +300,7 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         soldier.Initialize(this, offset, showDebugLog);
 
         if (showDebugLog)
-            Debug.Log($"[GuardTower] {soldier.name} 소환 (Militia)", this);
+            Debug.Log($"[GuardTower] {soldier.name} 소환 (Lv.{Level})", this);
     }
 
     private Vector2 GetSlotOffset(int index)

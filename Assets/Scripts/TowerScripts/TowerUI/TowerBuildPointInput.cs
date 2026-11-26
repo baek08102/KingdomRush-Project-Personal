@@ -3,6 +3,9 @@ using UnityEngine;
 
 public sealed class TowerBuildPointInput : MonoBehaviour
 {
+    private static TowerBuildPointInput openBuildMenu;
+    private static int consumedInputFrame = -1;
+
     [System.Serializable]
     private sealed class PointerVisual
     {
@@ -106,6 +109,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         if (GuardTower.BlocksWorldBuildInput || TowerActionMenu.BlocksBuildInput || BattleHud.BlocksWorldInput)
         {
             CloseRing();
+            buildPoint.Refresh(null, null, false);
             return;
         }
 
@@ -126,6 +130,13 @@ public sealed class TowerBuildPointInput : MonoBehaviour
     {
         if (!towerBuildSpot.CanBuild) return;
 
+        if (openBuildMenu != this && BlocksTowerSelection(pointerRay))
+        {
+            pressed = null;
+            buildPoint.Refresh(null, null, false);
+            return;
+        }
+
         Collider2D hovered = FindHovered(pointerRay);
         if (pointerDown)
         {
@@ -140,9 +151,22 @@ public sealed class TowerBuildPointInput : MonoBehaviour
             if (hovered != null && hovered == pressed)
             {
                 if (hovered == buildPoint.Hitbox)
-                    buildRing.SetActive(!buildRing.activeSelf);
+                {
+                    consumedInputFrame = Time.frameCount;
+                    if (buildRing.activeSelf)
+                        CloseRing();
+                    else
+                    {
+                        if (openBuildMenu != null) openBuildMenu.CloseRing();
+                        openBuildMenu = this;
+                        buildRing.SetActive(true);
+                    }
+                }
                 else if (buildRing.activeSelf && GetChoice(hovered) is TowerType type && towerBuildSpot.BuildTower(type))
+                {
+                    consumedInputFrame = Time.frameCount;
                     CloseRing();
+                }
             }
             pressed = null;
             RefreshAvailability();
@@ -151,6 +175,16 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         buildPoint.Refresh(hovered, pressed, buildRing.activeSelf);
         foreach (PointerVisual choice in choices)
             choice.Refresh(hovered, pressed, false);
+    }
+
+    internal static bool BlocksTowerSelection(Ray ray)
+    {
+        if (consumedInputFrame == Time.frameCount)
+            return true;
+        if (openBuildMenu == null)
+            return false;
+
+        return openBuildMenu.FindHovered(ray) != null;
     }
 
     private Collider2D FindHovered(Ray pointerRay)
@@ -200,6 +234,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
 
     private void CloseRing()
     {
+        if (openBuildMenu == this) openBuildMenu = null;
         pressed = null;
         buildRing.SetActive(false);
     }

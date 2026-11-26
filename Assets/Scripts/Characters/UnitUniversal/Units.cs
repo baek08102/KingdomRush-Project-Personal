@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -15,28 +16,39 @@ public abstract class Units : MonoBehaviour, IDamageable
     public MonsterData data;
 
     public int Health { get; private set; }
+    public int MaxHealth { get; private set; }
     public bool isDead => CurrentState == State.Die;
     public State CurrentState { get; private set; }
     public virtual Vector3 WorldPosition => transform.position;
 
     protected Units Opponent { get; private set; }
+    protected bool IsSupportingOpponent => Opponent != null && Opponent.Opponent != this;
     protected bool HasMoveOrder { get; private set; }
     protected float MoveSpeed => data != null ? data.moveSpeed : 0f;
     private float AttackInterval => data != null && data.atkSpeed > 0f ? 1f / data.atkSpeed : 0f;
     protected abstract State UnengagedState { get; }
 
     private float nextAttackTime;
+    private List<Units> supportingAttackers;
     private int startingHealth;
     private SpriteRenderer bodyRenderer;
     private float previousPositionX;
 
     public virtual void OnEnable()
     {
-        Health = data != null ? data.health : startingHealth;
+        ApplyUnitData(data);
+
         HasMoveOrder = false;
         CurrentState = UnengagedState;
         bodyRenderer = GetComponentInChildren<SpriteRenderer>();
         ResetFacingPosition();
+    }
+
+    protected void ApplyUnitData(MonsterData unitData)
+    {
+        data = unitData;
+        MaxHealth = unitData != null ? unitData.health : startingHealth;
+        Health = MaxHealth;
     }
 
     protected virtual void OnDisable()
@@ -44,7 +56,7 @@ public abstract class Units : MonoBehaviour, IDamageable
         ReleaseOpponent();
     }
 
-    protected void Update()
+    protected virtual void Update()
     {
         if (isDead) return;
 
@@ -112,20 +124,23 @@ public abstract class Units : MonoBehaviour, IDamageable
                 break;
 
             case StateEvent.FormationReached:
-                if (CurrentState != State.Move || HasMoveOrder || Opponent == null ||
-                    Opponent.Opponent != this || !Opponent.isActiveAndEnabled ||
-                    Opponent.CurrentState != State.Idle)
+                if (CurrentState != State.Move || HasMoveOrder || Opponent == null || !Opponent.isActiveAndEnabled)
                     return false;
 
-                bool faceLeft = WorldPosition.x > Opponent.WorldPosition.x;
-                if (bodyRenderer != null)
-                    bodyRenderer.flipX = faceLeft;
-                if (Opponent.bodyRenderer != null)
-                    Opponent.bodyRenderer.flipX = !faceLeft;
-                ResetFacingPosition();
-                Opponent.ResetFacingPosition();
-
-                Opponent.ChangeState(State.Attack);
+                if (IsSupportingOpponent)
+                {
+                    if (Opponent.CurrentState != State.Idle && Opponent.CurrentState != State.Attack)
+                        return false;
+                    FaceOpponent();
+                }
+                else
+                {
+                    if (Opponent.CurrentState != State.Idle)
+                        return false;
+                    FaceOpponent();
+                    Opponent.FaceOpponent();
+                    Opponent.ChangeState(State.Attack);
+                }
                 ChangeState(State.Attack);
                 break;
 
@@ -153,14 +168,89 @@ public abstract class Units : MonoBehaviour, IDamageable
         return true;
     }
 
+    protected bool TrySupportOpponent(Units target)
+    {
+        if (!isActiveAndEnabled || CurrentState != State.Ready || HasMoveOrder || Opponent != null ||
+            target == null || !target.isActiveAndEnabled || target.Opponent == null ||
+            (target.CurrentState != State.Idle && target.CurrentState != State.Attack))
+            return false;
+
+        target.supportingAttackers ??= new List<Units>();
+        target.supportingAttackers.Add(this);
+        Opponent = target;
+        ChangeState(State.Move);
+        return true;
+    }
+
+    protected void RedirectSupport(Units target)
+    {
+        if (!IsSupportingOpponent || target == null)
+            return;
+
+        ReleaseOpponent();
+        ChangeState(UnengagedState);
+        HandleStateEvent(StateEvent.OpponentFound, target);
+    }
+
     private void ReleaseOpponent()
     {
         Units opponent = Opponent;
         Opponent = null;
-        if (opponent == null || opponent.Opponent != this) return;
+
+        if (supportingAttackers != null)
+        {
+            foreach (Units supporter in supportingAttackers)
+            {
+                if (supporter == null || supporter.Opponent != this) continue;
+                supporter.Opponent = null;
+                supporter.HandleStateEvent(StateEvent.EngagementEnded);
+            }
+            supportingAttackers.Clear();
+        }
+
+        if (opponent == null) return;
+        if (opponent.Opponent != this)
+        {
+            opponent.supportingAttackers?.Remove(this);
+            return;
+        }
 
         opponent.Opponent = null;
-        opponent.HandleStateEvent(StateEvent.EngagementEnded);
+        if (!opponent.TryPromoteSupporter())
+            opponent.HandleStateEvent(StateEvent.EngagementEnded);
+    }
+
+    private bool TryPromoteSupporter()
+    {
+        if (isDead || !isActiveAndEnabled || supportingAttackers == null)
+            return false;
+
+        while (supportingAttackers.Count > 0)
+        {
+            Units supporter = supportingAttackers[0];
+            supportingAttackers.RemoveAt(0);
+            if (supporter == null || !supporter.isActiveAndEnabled || supporter.isDead || supporter.Opponent != this)
+                continue;
+
+            Opponent = supporter;
+            if (supporter.CurrentState == State.Attack)
+            {
+                FaceOpponent();
+                ChangeState(State.Attack);
+            }
+            else
+                ChangeState(State.Idle);
+
+            return true;
+        }
+        return false;
+    }
+
+    private void FaceOpponent()
+    {
+        if (bodyRenderer != null)
+            bodyRenderer.flipX = WorldPosition.x > Opponent.WorldPosition.x;
+        ResetFacingPosition();
     }
 
     private void ChangeState(State next)
@@ -187,7 +277,8 @@ public abstract class Units : MonoBehaviour, IDamageable
     {
         float interval = AttackInterval;
         if (interval <= 0f || Time.time < nextAttackTime ||
-            Opponent == null || Opponent.CurrentState != State.Attack)
+            Opponent == null || !Opponent.isActiveAndEnabled ||
+            (Opponent.CurrentState != State.Attack && !(IsSupportingOpponent && Opponent.CurrentState == State.Idle)))
             return;
 
         nextAttackTime = Time.time + interval;
