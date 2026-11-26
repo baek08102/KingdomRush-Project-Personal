@@ -17,11 +17,8 @@ MonoBehaviour:
     - monsters:
       - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
         count: 3
-    - monsters:
-      - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
-        count: 2
-      - prefab: {fileID: 6604219803623666425, guid: 780c269ef21d4ff43853f4528fee3163, type: 3}
-        count: 2
+      - prefab: {fileID: 6604219803623666425, guid: 361e8716b597e6144bbfa384e711fe44, type: 3}
+        count: 3
   - patterns:
     - monsters:
       - prefab: {fileID: 6604219803623666425, guid: 92a9ef7200c675040a29f935b417d0be, type: 3}
