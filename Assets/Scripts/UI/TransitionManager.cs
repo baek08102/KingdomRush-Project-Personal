@@ -30,6 +30,8 @@ public class TransitionManager : MonoBehaviour
     public void ChangeScene(string sceneName)
     {
         if (isTransitioning) return;
+        
+        Time.timeScale = 1f;
 
         StartCoroutine(TransitionRoutine(sceneName));
     }
