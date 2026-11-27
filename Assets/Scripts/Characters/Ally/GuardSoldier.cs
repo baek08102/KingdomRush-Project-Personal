@@ -95,6 +95,7 @@ public class GuardSoldier : AlliedUnit
 
     protected override void OnAttackPerformed()
     {
+        GameAudio.PlayBattle(BattleSound.AllyAttack, WorldPosition);
         // 한 번만 재생되는 공격 클립은 공격 주기마다 다시 시작한다.
         if (replayAttackAnimation && animator != null && animator.isActiveAndEnabled)
             animator.Play(AttackAnimation, 0, 0f);
@@ -190,6 +191,7 @@ public class GuardSoldier : AlliedUnit
         if (isDead) return;
 
         base.OnDie();
+        GameAudio.PlayBattle(BattleSound.AllyDeath, WorldPosition);
         UpdateHealthBar();
         NotifyDied();
         Destroy(gameObject, GetDeathAnimationDuration());

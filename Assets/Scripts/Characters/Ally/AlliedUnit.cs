@@ -12,7 +12,7 @@ public class AlliedUnit : Units
     protected virtual bool CanEngage => true;
     protected virtual Vector2? ReturnDestination => null;
 
-    public void MoveTo(Vector2 destination)
+    public virtual void MoveTo(Vector2 destination)
     {
         if (HandleStateEvent(StateEvent.MoveOrdered))
             moveDestination = destination;
@@ -53,16 +53,18 @@ public class AlliedUnit : Units
     protected virtual bool TryEngageOpponent() =>
         HandleStateEvent(StateEvent.OpponentFound, FindOpponent());
 
-    protected virtual Vector2 GetCombatPosition()
+    protected virtual Vector2 GetCombatPosition() => GetCombatPosition(Opponent);
+
+    protected Vector2 GetCombatPosition(Units opponent)
     {
-        Vector2 opponentPosition = Opponent.WorldPosition;
+        Vector2 opponentPosition = opponent.WorldPosition;
         Vector2 approach = (Vector2)WorldPosition - opponentPosition;
         return opponentPosition + Vector2.ClampMagnitude(approach, Mathf.Max(0f, combatSpacing));
     }
 
     protected virtual void SetMovementPosition(Vector3 position) => transform.position = position;
 
-    private bool MoveTowards(Vector2 destination)
+    protected virtual bool MoveTowards(Vector2 destination)
     {
         Vector3 current = WorldPosition;
         Vector2 next = Vector2.MoveTowards(current, destination, MoveSpeed * Time.deltaTime);

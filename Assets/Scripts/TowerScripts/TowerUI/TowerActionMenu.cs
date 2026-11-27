@@ -9,6 +9,7 @@ public sealed class TowerActionMenu : MonoBehaviour
 
     private TowerActionsView menu;
     private BoxCollider2D pressedAction;
+    private BoxCollider2D hoveredAction;
     private Color upgradeLabelColor;
     private Color upgradeButtonColor;
     private AttackTower attackTower;
@@ -95,7 +96,10 @@ public sealed class TowerActionMenu : MonoBehaviour
         }
 
         if (openMenu != this || openedFrame == Time.frameCount || BattleHud.BlocksWorldInput)
+        {
+            hoveredAction = null;
             return;
+        }
 
         Mouse mouse = Mouse.current;
         Camera camera = Camera.main;
@@ -109,11 +113,15 @@ public sealed class TowerActionMenu : MonoBehaviour
         }
         bool pressed = mouse.leftButton.wasPressedThisFrame;
         bool released = mouse.leftButton.wasReleasedThisFrame;
-        if (!pressed && !released)
-            return;
 
         Ray ray = camera.ScreenPointToRay(mouse.position.ReadValue());
         BoxCollider2D action = FindAction(ray);
+        if (action != hoveredAction)
+        {
+            hoveredAction = action;
+            if (action != null) GameAudio.PlayHover(battleOnly: true);
+        }
+
         if (pressed) pressedAction = action;
         if (!released) return;
 
@@ -128,20 +136,24 @@ public sealed class TowerActionMenu : MonoBehaviour
         lastActionFrame = Time.frameCount;
         if (action == menu.UpgradeHitbox)
         {
-            if (guardTower != null) guardTower.Upgrade();
-            else attackTower.Upgrade();
-            RefreshUpgradeButton();
+            GameManager manager = GameManager.FindForScene(gameObject.scene);
+            if (manager != null && manager.TryUpgradeTower(gameObject))
+                RefreshUpgradeButton();
+            return;
+        }
+
+        if (action == menu.SellHitbox)
+        {
+            GameManager manager = GameManager.FindForScene(gameObject.scene);
+            if (manager == null || !manager.TrySellTower(gameObject)) return;
+
+            Close();
+            Destroy(gameObject);
             return;
         }
 
         Close();
-        if (action == menu.SellHitbox)
-        {
-            GameManager manager = GameManager.FindForScene(gameObject.scene);
-            if (manager == null || manager.TrySellTower(gameObject))
-                Destroy(gameObject);
-        }
-        else guardTower.BeginRallyPlacement();
+        guardTower.BeginRallyPlacement();
     }
 
     private void RefreshUpgradeButton()
@@ -177,6 +189,7 @@ public sealed class TowerActionMenu : MonoBehaviour
 
         openMenu = null;
         pressedAction = null;
+        hoveredAction = null;
         blockedInputFrame = Time.frameCount;
         menu.gameObject.SetActive(false);
         if (attackTower != null) attackTower.SetRangeSelected(false);

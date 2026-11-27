@@ -41,6 +41,8 @@ public class TowerData : ScriptableObject
         2 => level2,
         _ => new LevelStats
         {
+            buildCost = buildCost,
+            sellPrice = sellPrice,
             minDamage = minDamage,
             maxDamage = maxDamage,
             attackInterval = attackInterval,

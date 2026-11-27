@@ -123,16 +123,33 @@ public sealed class GameManager : MonoBehaviour
         return !IsFinished && data != null && wallet != null && wallet.TrySpend(data.BuildCost);
     }
 
-    public bool TrySellTower(GameObject tower)
+    public bool TryUpgradeTower(GameObject tower)
     {
-        if (IsFinished || tower == null || tower.scene != gameObject.scene || wallet == null)
+        ITowerDataProvider provider = GetTowerForTrade(tower);
+        if (provider?.Data == null || !provider.CanUpgrade)
             return false;
 
-        TowerData data = ReadTowerData(tower);
-        if (data == null) return false;
-        wallet.Add(data.SellPrice);
+        int cost = provider.Data.GetLevelStats(provider.Level + 1).buildCost;
+        if (!wallet.TrySpend(cost))
+            return false;
+
+        provider.Upgrade();
         return true;
     }
+
+    public bool TrySellTower(GameObject tower)
+    {
+        ITowerDataProvider provider = GetTowerForTrade(tower);
+        if (provider?.Data == null)
+            return false;
+
+        wallet.Add(provider.Data.GetLevelStats(provider.Level).sellPrice);
+        return true;
+    }
+
+    private ITowerDataProvider GetTowerForTrade(GameObject tower) =>
+        !IsFinished && wallet != null && tower != null && tower.scene == gameObject.scene
+            ? tower.GetComponent<ITowerDataProvider>() : null;
 
     private static TowerData ReadTowerData(GameObject tower) =>
         tower != null ? tower.GetComponent<ITowerDataProvider>()?.Data : null;

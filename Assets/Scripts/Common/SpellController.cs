@@ -95,6 +95,10 @@ public sealed class SpellController : MonoBehaviour
         }
 
         readyTimes[index] = Time.time + Mathf.Max(0f, spell.cooldown);
+        if (index == Meteor)
+            GameAudio.PlayBattle(BattleSound.MeteorCast, position);
+        else if (index == Reinforcements)
+            GameAudio.PlayBattle(BattleSound.ReinforcementsCast, position);
         return true;
     }
 

@@ -47,6 +47,7 @@ public class TransitionManager : MonoBehaviour
         yield return StartCoroutine(PlayAnimation("Gate_Close"));
 
         // 성문 충돌 효과
+        GameAudio.PlayTransitionImpact();
         yield return StartCoroutine(PlayAnimation("Gate_Impact"));
 
         // 씬 전환

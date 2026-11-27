@@ -203,6 +203,7 @@ public class MonsterUnit : Units
         if (isDead || hasReachedEnd) return;
         routeActive = false;
         base.OnDie();
+        GameAudio.PlayBattle(BattleSound.MonsterDeath, WorldPosition);
         StartCoroutine(RemoveAfterDeathAnimation());
         Died?.Invoke(gameObject.scene, data != null ? data.reward : 0);
     }

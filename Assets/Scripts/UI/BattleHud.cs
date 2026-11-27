@@ -18,6 +18,8 @@ public sealed class BattleHud : MonoBehaviour
     [SerializeField] private Button firstSpell;
     [SerializeField] private Button secondSpell;
     [SerializeField] private Camera battleCamera;
+    [SerializeField] private Transform victoryWindow;
+    [SerializeField] private Transform defeatWindow;
 
     private static BattleHud targetingHud;
     private static int lastTargetingFrame = -1;
@@ -124,13 +126,16 @@ public sealed class BattleHud : MonoBehaviour
     private void ShowBattleState()
     {
         int wave = Mathf.Max(1, gameManager.CurrentWave);
-        waveLabel.text = gameManager.State switch
+        GameManager.BattleState state = gameManager.State;
+        waveLabel.text = state switch
         {
             GameManager.BattleState.Victory => "VICTORY",
             GameManager.BattleState.Defeat => "DEFEAT",
             _ => $"WAVE {wave}/{gameManager.TotalWaves}"
         };
         livesLabel.SetText("{0}", gameManager.Lives);
+        if (victoryWindow != null) victoryWindow.gameObject.SetActive(state == GameManager.BattleState.Victory);
+        if (defeatWindow != null) defeatWindow.gameObject.SetActive(state == GameManager.BattleState.Defeat);
         if (gameManager.IsFinished && targetingHud == this)
             ClearTargeting();
     }

@@ -61,13 +61,13 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
     internal static bool BlocksWorldBuildInput =>
         activeWorldRally != null || worldRallyInputFrame == Time.frameCount;
 
-    internal int Level { get; private set; } = 1;
-    internal bool CanUpgrade => Level < 3 && GetSoldierUpgrade(Level + 1).IsValid &&
+    public int Level { get; private set; } = 1;
+    public bool CanUpgrade => Level < 3 && GetSoldierUpgrade(Level + 1).IsValid &&
         soldierPrefab != null && soldierPrefab.TryGetComponent<Animator>(out _);
 
     private SoldierUpgrade GetSoldierUpgrade(int level) => level == 2 ? footmen : knights;
 
-    internal void Upgrade()
+    void ITowerDataProvider.Upgrade()
     {
         if (!CanUpgrade) return;
 

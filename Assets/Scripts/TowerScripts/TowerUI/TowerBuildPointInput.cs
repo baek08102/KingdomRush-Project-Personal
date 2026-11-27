@@ -90,6 +90,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
 
     private PointerVisual[] choices;
     private Collider2D pressed;
+    private Collider2D hoveredButton;
     private readonly List<RaycastHit2D> pointerHits = new(6);
 
     private void Awake()
@@ -109,6 +110,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         if (GuardTower.BlocksWorldBuildInput || TowerActionMenu.BlocksBuildInput || BattleHud.BlocksWorldInput)
         {
             CloseRing();
+            hoveredButton = null;
             buildPoint.Refresh(null, null, false);
             return;
         }
@@ -123,6 +125,7 @@ public sealed class TowerBuildPointInput : MonoBehaviour
     private void OnDisable()
     {
         CloseRing();
+        hoveredButton = null;
         buildPoint.SetAvailable(false);
     }
 
@@ -133,11 +136,19 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         if (openBuildMenu != this && BlocksTowerSelection(pointerRay))
         {
             pressed = null;
+            hoveredButton = null;
             buildPoint.Refresh(null, null, false);
             return;
         }
 
         Collider2D hovered = FindHovered(pointerRay);
+        Collider2D button = hovered == ringBackground ? null : hovered;
+        if (button != hoveredButton)
+        {
+            hoveredButton = button;
+            if (button != null) GameAudio.PlayHover(battleOnly: true);
+        }
+
         if (pointerDown)
         {
             pressed = hovered;
@@ -229,13 +240,18 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         if (buildPoint.Hitbox.enabled == canBuild) return;
 
         buildPoint.SetAvailable(canBuild);
-        if (!canBuild) CloseRing();
+        if (!canBuild)
+        {
+            CloseRing();
+            hoveredButton = null;
+        }
     }
 
     private void CloseRing()
     {
         if (openBuildMenu == this) openBuildMenu = null;
         pressed = null;
+        if (hoveredButton != buildPoint.Hitbox) hoveredButton = null;
         buildRing.SetActive(false);
     }
 }

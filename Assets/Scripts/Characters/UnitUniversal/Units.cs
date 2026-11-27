@@ -36,12 +36,16 @@ public abstract class Units : MonoBehaviour, IDamageable
 
     public virtual void OnEnable()
     {
-        ApplyUnitData(data);
-
-        HasMoveOrder = false;
-        CurrentState = UnengagedState;
+        ResetUnitState();
         bodyRenderer = GetComponentInChildren<SpriteRenderer>();
         ResetFacingPosition();
+    }
+
+    protected void ResetUnitState()
+    {
+        ApplyUnitData(data);
+        HasMoveOrder = false;
+        CurrentState = UnengagedState;
     }
 
     protected void ApplyUnitData(MonsterData unitData)

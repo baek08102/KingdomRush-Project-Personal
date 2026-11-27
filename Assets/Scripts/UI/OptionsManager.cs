@@ -25,6 +25,8 @@ public class OptionsManager : MonoBehaviour
 
     private void Start()
     {
+        isMusicOn = GameAudio.MusicEnabled;
+        isSoundOn = GameAudio.SoundEnabled;
         UpdateMusicButton();
         UpdateSoundButton();
     }
@@ -32,6 +34,7 @@ public class OptionsManager : MonoBehaviour
     public void ToggleMusic()
     {
         isMusicOn = !isMusicOn;
+        GameAudio.SetMusicEnabled(isMusicOn);
 
         UpdateMusicButton();
     }
@@ -54,6 +57,7 @@ public class OptionsManager : MonoBehaviour
     public void ToggleSound()
     {
         isSoundOn = !isSoundOn;
+        GameAudio.SetSoundEnabled(isSoundOn);
 
         UpdateSoundButton();
     }

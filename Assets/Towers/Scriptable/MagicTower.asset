@@ -20,14 +20,14 @@ MonoBehaviour:
   attackInterval: 1.5
   attackRange: 2.037037
   level2:
-    buildCost: 160
+    buildCost: 60
     sellPrice: 80
     minDamage: 23
     maxDamage: 43
     attackInterval: 1.5
     attackRange: 2.24
   level3:
-    buildCost: 240
+    buildCost: 80
     sellPrice: 120
     minDamage: 40
     maxDamage: 74

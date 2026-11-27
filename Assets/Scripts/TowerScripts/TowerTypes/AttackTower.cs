@@ -24,11 +24,11 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
 
     private Coroutine attackCoroutine;
     private bool rangeSelected;
-    internal int Level { get; private set; } = 1;
-    internal bool CanUpgrade => towerData != null && towerData.towerType != TowerType.Guard &&
+    public int Level { get; private set; } = 1;
+    public bool CanUpgrade => towerData != null && towerData.towerType != TowerType.Guard &&
         Level < 3 && towerData.GetLevelStats(Level + 1).attackInterval > 0f;
 
-    internal void Upgrade()
+    void ITowerDataProvider.Upgrade()
     {
         if (!CanUpgrade) return;
 
@@ -192,6 +192,19 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
         Vector3 origin = firePoint != null ? firePoint.position : transform.position;
         TowerBullet bullet = Instantiate(towerData.bulletPrefab, origin, Quaternion.identity);
         bullet.Launch(target, damage, towerData.damageType, towerData.bulletSpeed, towerData.blastRadius);
+
+        switch (towerData.towerType)
+        {
+            case TowerType.Arrow:
+                GameAudio.PlayBattle(BattleSound.ArrowLaunch, origin);
+                break;
+            case TowerType.Magic:
+                GameAudio.PlayBattle(BattleSound.MagicLaunch, origin);
+                break;
+            case TowerType.Bomb:
+                GameAudio.PlayBattle(BattleSound.BombLaunch, origin);
+                break;
+        }
 
         if (showDebugLog)
         {

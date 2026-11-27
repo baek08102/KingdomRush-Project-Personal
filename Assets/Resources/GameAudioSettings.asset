@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 084fd8cd354e4ab69aa8b76af6ee047f, type: 3}
+  m_Name: GameAudioSettings
+  m_EditorClassIdentifier: Assembly-CSharp::GameAudioSettings
+  menuMusic: {fileID: 8300000, guid: f09eab81d4bb90546a4d5a2e5641e8fa, type: 3}
+  battleMusic: {fileID: 8300000, guid: f7cbf271660d47d48ab35466786c6caf, type: 3}
+  musicVolume: 0.214
+  towerBuildStart: {fileID: 8300000, guid: b5f9883ffc87a1e4da59e80515eb31b5, type: 3}
+  arrowLaunch: {fileID: 8300000, guid: 2aa5f061564f1d64e8dfa011573942a4, type: 3}
+  magicLaunch: {fileID: 8300000, guid: 716bfd2c687cc1648879107a4160de22, type: 3}
+  bombLaunch: {fileID: 8300000, guid: 5544182a233abb54da7163eae5466347, type: 3}
+  allyAttack: {fileID: 8300000, guid: c01ea3392414193429de974a2d387dc1, type: 3}
+  allyDeath: {fileID: 8300000, guid: 6bcf3f799fa694c4e985c7565dc3a5b1, type: 3}
+  monsterDeath: {fileID: 8300000, guid: ebda7c6687e2f8b439ffc1f8f5ecb683, type: 3}
+  heroSelected: {fileID: 8300000, guid: 52dee256762d9214ab03d4fa8b1ab27e, type: 3}
+  heroMoveOrdered: {fileID: 8300000, guid: 9c8ad6a58cd21564f90c1be558f4a3cf, type: 3}
+  meteorCast: {fileID: 8300000, guid: 4a4f1725f0088ec4991398d7b23df9bc, type: 3}
+  reinforcementsCast: {fileID: 8300000, guid: cec8c698063889741a0c7bd750454a47, type: 3}
+  battleSfxVolume: 0.592
+  buttonHover: {fileID: 8300000, guid: 6e87eb0d9ce45af40a782c5d8ce89621, type: 3}
+  uiSfxVolume: 0.408
+  gateImpact: {fileID: 8300000, guid: 3e598776580179542ad1daa8b7e95464, type: 3}
+  transitionVolume: 0.524
