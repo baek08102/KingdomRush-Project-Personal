@@ -27,6 +27,7 @@ public abstract class Units : MonoBehaviour, IDamageable
     protected float MoveSpeed => data != null ? data.moveSpeed : 0f;
     private float AttackInterval => data != null && data.atkSpeed > 0f ? 1f / data.atkSpeed : 0f;
     protected abstract State UnengagedState { get; }
+    protected virtual bool CanEngageTarget(Units target) => true;
 
     private float nextAttackTime;
     private List<Units> supportingAttackers;
@@ -53,6 +54,7 @@ public abstract class Units : MonoBehaviour, IDamageable
         data = unitData;
         MaxHealth = unitData != null ? unitData.health : startingHealth;
         Health = MaxHealth;
+        ValidateEngagement();
     }
 
     protected virtual void OnDisable()
@@ -72,11 +74,20 @@ public abstract class Units : MonoBehaviour, IDamageable
     protected virtual void Update()
     {
         if (isDead) return;
+        ValidateEngagement();
 
         if (CurrentState == State.Attack)
             TickAttack();
         else
             TickMovement();
+    }
+
+    private void ValidateEngagement()
+    {
+        if (Opponent == null || CanEngageTarget(Opponent)) return;
+
+        ReleaseOpponent();
+        HandleStateEvent(StateEvent.EngagementEnded);
     }
 
     protected void LateUpdate()
@@ -127,7 +138,7 @@ public abstract class Units : MonoBehaviour, IDamageable
             case StateEvent.OpponentFound:
                 if (CurrentState != State.Ready || HasMoveOrder || Opponent != null ||
                     target == null || target == this || !target.isActiveAndEnabled ||
-                    target.CurrentState != State.Move || target.Opponent != null)
+                    target.CurrentState != State.Move || target.Opponent != null || !CanEngageTarget(target))
                     return false;
 
                 Opponent = target;
@@ -184,7 +195,7 @@ public abstract class Units : MonoBehaviour, IDamageable
     protected bool TrySupportOpponent(Units target)
     {
         if (!isActiveAndEnabled || CurrentState != State.Ready || HasMoveOrder || Opponent != null ||
-            target == null || !target.isActiveAndEnabled || target.Opponent == null ||
+            target == null || !target.isActiveAndEnabled || target.Opponent == null || !CanEngageTarget(target) ||
             (target.CurrentState != State.Idle && target.CurrentState != State.Attack))
             return false;
 
@@ -197,7 +208,7 @@ public abstract class Units : MonoBehaviour, IDamageable
 
     protected void RedirectSupport(Units target)
     {
-        if (!IsSupportingOpponent || target == null)
+        if (!IsSupportingOpponent || target == null || !CanEngageTarget(target))
             return;
 
         ReleaseOpponent();
@@ -244,6 +255,13 @@ public abstract class Units : MonoBehaviour, IDamageable
             supportingAttackers.RemoveAt(0);
             if (supporter == null || !supporter.isActiveAndEnabled || supporter.isDead || supporter.Opponent != this)
                 continue;
+
+            if (!supporter.CanEngageTarget(this))
+            {
+                supporter.Opponent = null;
+                supporter.HandleStateEvent(StateEvent.EngagementEnded);
+                continue;
+            }
 
             Opponent = supporter;
             if (supporter.CurrentState == State.Attack)

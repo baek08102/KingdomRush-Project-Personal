@@ -9,6 +9,7 @@ public sealed class GameManager : MonoBehaviour
 
     [SerializeField] private WaveSpawner waveSpawner;
     [SerializeField] private GoldWallet wallet;
+    internal GoldWallet Wallet => wallet;
     [SerializeField, Min(1)] private int startingLives = 20;
     [SerializeField, Min(0.1f)] private float waveDuration = 50f;
     [SerializeField, Min(0f)] private float earlyStartWindow = 10f;

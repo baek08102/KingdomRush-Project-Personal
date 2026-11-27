@@ -19,6 +19,7 @@ public sealed class TowerActionMenu : MonoBehaviour
     private bool hovered;
     private float hoverWeight;
     private int openedFrame;
+    private GoldWallet menuWallet;
 
     internal static bool BlocksBuildInput =>
         openMenu != null || blockedInputFrame == Time.frameCount;
@@ -80,6 +81,9 @@ public sealed class TowerActionMenu : MonoBehaviour
 
         openMenu = this;
         openedFrame = blockedInputFrame = Time.frameCount;
+        GameManager manager = GameManager.FindForScene(gameObject.scene);
+        menuWallet = manager != null ? manager.Wallet : null;
+        if (menuWallet != null) menuWallet.BalanceChanged += OnBalanceChanged;
         RefreshUpgradeButton();
         menu.gameObject.SetActive(true);
         if (attackTower != null) attackTower.SetRangeSelected(true);
@@ -156,13 +160,19 @@ public sealed class TowerActionMenu : MonoBehaviour
         guardTower.BeginRallyPlacement();
     }
 
+    private void OnBalanceChanged(int balance, int delta) => RefreshUpgradeButton();
+
     private void RefreshUpgradeButton()
     {
         bool canUpgrade = guardTower != null ? guardTower.CanUpgrade : attackTower.CanUpgrade;
         int level = guardTower != null ? guardTower.Level : attackTower.Level;
+        TowerData data = guardTower != null ? guardTower.Data : attackTower.Data;
+        bool isUnaffordable = canUpgrade && menuWallet != null && data != null &&
+            menuWallet.Balance < data.GetLevelStats(level + 1).buildCost;
         menu.UpgradeLabel.text = canUpgrade ? $"↑ {level + 1}" : level == 3 ? "MAX" : $"Lv.{level}";
-        menu.UpgradeLabel.color = canUpgrade ? upgradeLabelColor : Color.gray;
-        menu.UpgradeButton.color = canUpgrade ? upgradeButtonColor : upgradeButtonColor * new Color(0.66f, 0.66f, 0.66f, 1f);
+        menu.UpgradeLabel.color = canUpgrade && !isUnaffordable ? upgradeLabelColor : Color.gray;
+        float brightness = isUnaffordable ? 0.45f : canUpgrade ? 1f : 0.66f;
+        menu.UpgradeButton.color = upgradeButtonColor * new Color(brightness, brightness, brightness, 1f);
     }
 
     private void OnMouseEnter() => hovered = true;
@@ -188,6 +198,8 @@ public sealed class TowerActionMenu : MonoBehaviour
         if (openMenu != this) return;
 
         openMenu = null;
+        if (menuWallet != null) menuWallet.BalanceChanged -= OnBalanceChanged;
+        menuWallet = null;
         pressedAction = null;
         hoveredAction = null;
         blockedInputFrame = Time.frameCount;

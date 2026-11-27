@@ -64,11 +64,13 @@ public sealed class TowerBuildPoint : MonoBehaviour
             Destroy(currentTower);
     }
 
-    public bool BuildTower(TowerType towerType)
+    internal TowerData GetTowerData(TowerType towerType)
     {
-        if (!Application.isPlaying || !CanBuild) return false;
+        GameObject prefab = GetTowerPrefab(towerType);
+        return prefab != null ? prefab.GetComponent<ITowerDataProvider>()?.Data : null;
+    }
 
-        GameObject selectedPrefab = towerType switch
+    private GameObject GetTowerPrefab(TowerType towerType) => towerType switch
         {
             TowerType.Arrow => arrowPrefab,
             TowerType.Magic => magicPrefab,
@@ -76,6 +78,12 @@ public sealed class TowerBuildPoint : MonoBehaviour
             TowerType.Guard => guardPrefab,
             _ => null,
         };
+
+    public bool BuildTower(TowerType towerType)
+    {
+        if (!Application.isPlaying || !CanBuild) return false;
+
+        GameObject selectedPrefab = GetTowerPrefab(towerType);
         if (selectedPrefab == null) return false;
 
         GameManager manager = GameManager.FindForScene(gameObject.scene);

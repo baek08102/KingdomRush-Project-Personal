@@ -166,13 +166,13 @@ public class GuardSoldier : AlliedUnit
     }
 
     protected override MonsterUnit FindOpponent() =>
-        MonsterUnit.FindClosestAvailable(WorldPosition, DetectionRange,
+        FindEngageableMonster(DetectionRange,
             deploymentPosition.HasValue ? null : canEngageMonster);
 
     protected override bool TryEngageOpponent() =>
         base.TryEngageOpponent() ||
-        TrySupportOpponent(MonsterUnit.FindClosestAvailable(
-            WorldPosition, deploymentPosition.HasValue ? DetectionRange : float.PositiveInfinity,
+        TrySupportOpponent(FindEngageableMonster(
+            deploymentPosition.HasValue ? DetectionRange : float.PositiveInfinity,
             deploymentPosition.HasValue ? null : canSupportMonster, forSupport: true));
 
     public override void OnDamage(int damage, TowerDamageType damageType)

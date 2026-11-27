@@ -5002,6 +5002,31 @@ MonoBehaviour:
     radius: 2
     cooldown: 10
     damageType: 0
+  useTargetedSpells: 1
+  meteorTarget: {fileID: 21300000, guid: 6de6602d938440ec882cb479f08054aa, type: 3}
+  meteorFall:
+  - {fileID: -2862451473699441162, guid: d9a54125c40b4ad3aa7b0d735657a28b, type: 3}
+  - {fileID: -4303733618897904693, guid: d9a54125c40b4ad3aa7b0d735657a28b, type: 3}
+  - {fileID: -4593045538310630708, guid: d9a54125c40b4ad3aa7b0d735657a28b, type: 3}
+  - {fileID: 8160898122529782342, guid: d9a54125c40b4ad3aa7b0d735657a28b, type: 3}
+  meteorImpact:
+  - {fileID: 1823952759819364610, guid: 37c7d8ae8a0a46319b6d393e5967b61f, type: 3}
+  - {fileID: 4632312885255991916, guid: 37c7d8ae8a0a46319b6d393e5967b61f, type: 3}
+  - {fileID: -4949890251790174948, guid: 37c7d8ae8a0a46319b6d393e5967b61f, type: 3}
+  - {fileID: -9132981346677560655, guid: 37c7d8ae8a0a46319b6d393e5967b61f, type: 3}
+  meteorBlastRadius: 0.55
+  meteorFallSpeed: 9
+  meteorInterval: 0.14
+  markerRotationSpeed: 65
+  rallyRoad: {fileID: 2082339752}
+  reinforcementPrefab: {fileID: 6957803768519584694, guid: 5bf4c3cbd84c17507727f384910df5ce, type: 3}
+  reinforcementLifetime: 30
+  reinforcementArrow: {fileID: 21300000, guid: 67867e5922254cba86f099f54e8b019b, type: 3}
+  invalidPlacement: {fileID: 21300000, guid: dc923ffa845c42ca83a3123fe14c251a, type: 3}
+  reinforcementArrowScale: 0.12
+  invalidPlacementScale: 0.38
+  firstSoldierOffset: {x: -0.12, y: 0.09}
+  secondSoldierOffset: {x: 0.12, y: -0.03}
 --- !u!114 &1346136092
 MonoBehaviour:
   m_ObjectHideFlags: 0
