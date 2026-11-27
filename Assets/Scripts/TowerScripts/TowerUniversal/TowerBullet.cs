@@ -17,13 +17,15 @@ public sealed class TowerBullet : MonoBehaviour
     private float blastRadius;
     private int damage;
     private TowerDamageType damageType;
+    private BattleSound? impactSound;
 
     internal void Launch(MonsterUnit selectedTarget, int hitDamage, TowerDamageType hitType,
-        float worldSpeed, float radius)
+        float worldSpeed, float radius, BattleSound? hitSound)
     {
         target = selectedTarget;
         damage = hitDamage;
         damageType = hitType;
+        impactSound = hitSound;
         speed = Mathf.Max(0.01f, worldSpeed);
         blastRadius = Mathf.Max(0f, radius);
         origin = transform.position;
@@ -88,6 +90,9 @@ public sealed class TowerBullet : MonoBehaviour
     private void Impact()
     {
         enabled = false;
+        if (impactSound is BattleSound sound)
+            GameAudio.PlayBattle(sound, transform.position);
+
         if (blastRadius > 0f)
         {
             float radiusSquared = blastRadius * blastRadius;

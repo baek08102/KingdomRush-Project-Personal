@@ -19,6 +19,7 @@ MonoBehaviour:
   arrowLaunch: {fileID: 8300000, guid: 2aa5f061564f1d64e8dfa011573942a4, type: 3}
   magicLaunch: {fileID: 8300000, guid: 716bfd2c687cc1648879107a4160de22, type: 3}
   bombLaunch: {fileID: 8300000, guid: 5544182a233abb54da7163eae5466347, type: 3}
+  bombImpact: {fileID: 8300000, guid: 2f567d16e62514a46ac946e429ea455f, type: 3}
   allyAttack: {fileID: 8300000, guid: c01ea3392414193429de974a2d387dc1, type: 3}
   allyDeath: {fileID: 8300000, guid: 6bcf3f799fa694c4e985c7565dc3a5b1, type: 3}
   monsterDeath: {fileID: 8300000, guid: ebda7c6687e2f8b439ffc1f8f5ecb683, type: 3}

@@ -15,6 +15,7 @@ public sealed class GameAudioSettings : ScriptableObject
     [SerializeField] private AudioClip arrowLaunch;
     [SerializeField] private AudioClip magicLaunch;
     [SerializeField] private AudioClip bombLaunch;
+    [SerializeField] private AudioClip bombImpact;
     [SerializeField] private AudioClip allyAttack;
     [SerializeField] private AudioClip allyDeath;
     [SerializeField] private AudioClip monsterDeath;
@@ -38,6 +39,7 @@ public sealed class GameAudioSettings : ScriptableObject
         BattleSound.ArrowLaunch => arrowLaunch,
         BattleSound.MagicLaunch => magicLaunch,
         BattleSound.BombLaunch => bombLaunch,
+        BattleSound.BombImpact => bombImpact,
         BattleSound.AllyAttack => allyAttack,
         BattleSound.AllyDeath => allyDeath,
         BattleSound.MonsterDeath => monsterDeath,

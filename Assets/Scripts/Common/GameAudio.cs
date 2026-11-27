@@ -15,6 +15,7 @@ internal enum BattleSound
     HeroMoveOrdered,
     MeteorCast,
     ReinforcementsCast,
+    BombImpact,
 }
 
 public sealed class GameAudio : MonoBehaviour

@@ -191,7 +191,8 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
 
         Vector3 origin = firePoint != null ? firePoint.position : transform.position;
         TowerBullet bullet = Instantiate(towerData.bulletPrefab, origin, Quaternion.identity);
-        bullet.Launch(target, damage, towerData.damageType, towerData.bulletSpeed, towerData.blastRadius);
+        bullet.Launch(target, damage, towerData.damageType, towerData.bulletSpeed, towerData.blastRadius,
+            towerData.towerType == TowerType.Bomb ? BattleSound.BombImpact : null);
 
         switch (towerData.towerType)
         {
