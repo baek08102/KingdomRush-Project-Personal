@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 // 화살, 마법, 폭탄 타워의 월드 사거리와 공격을 관리한다.
@@ -22,7 +21,11 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
     [Header("디버그")]
     [SerializeField] private bool showDebugLog = true;
 
-    private Coroutine attackCoroutine;
+    private const float TargetRetryInterval = 0.2f;
+
+    private bool attackTimerActive;
+    private float lastAttackTime;
+    private float nextTargetSearchTime;
     private bool rangeSelected;
     public int Level { get; private set; } = 1;
     public bool CanUpgrade => towerData != null && towerData.towerType != TowerType.Guard &&
@@ -46,7 +49,7 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
     {
         UpdateAttackRangeVisual();
 
-        // ExecuteAlways가 있어도 에디터에서 공격 코루틴은 시작하지 않는다.
+        // ExecuteAlways가 있어도 에디터에서 공격 타이머는 시작하지 않는다.
         if (!Application.IsPlaying(gameObject))
             return;
 
@@ -65,28 +68,64 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
             return;
         }
 
-        if (towerData.bulletPrefab == null)
+        if (towerData.bulletFactory == null || !towerData.bulletFactory.CanCreate)
         {
-            Debug.LogError("[AttackTower] Tower Data의 Bullet Prefab을 연결하세요.", this);
+            Debug.LogError("[AttackTower] 유효한 Bullet Factory를 Tower Data에 연결하세요.", this);
             return;
         }
 
-        attackCoroutine = StartCoroutine(CoAttack());
+        lastAttackTime = float.NegativeInfinity;
+        nextTargetSearchTime = Time.time;
+        attackTimerActive = true;
+
+        if (showDebugLog)
+        {
+            Debug.Log(
+                $"[{towerData.towerType}] 타워 활성화 | " +
+                $"비용: {towerData.BuildCost}G | " +
+                $"공격력: {towerData.minDamage}~{towerData.maxDamage} | " +
+                $"공격 주기: {towerData.attackInterval}초 | " +
+                $"피해 유형: {towerData.damageType}", this);
+        }
+
+        UpdateAttackTimer();
     }
 
     private void Update()
     {
         // 기존 Prefab Mode / Inspector에서 범위 원이 갱신되던 동작 유지.
         UpdateAttackRangeVisual();
+        UpdateAttackTimer();
     }
 
     private void OnDisable()
     {
-        if (attackCoroutine != null)
+        attackTimerActive = false;
+    }
+
+    private void UpdateAttackTimer()
+    {
+        if (!attackTimerActive || !Application.IsPlaying(gameObject) || Time.timeScale <= 0f)
+            return;
+
+        float now = Time.time;
+        if (now < nextTargetSearchTime)
+            return;
+
+        // 대기 중에도 현재 레벨의 공격 주기를 적용한다.
+        float attackInterval = Mathf.Max(0.01f, towerData.GetLevelStats(Level).attackInterval);
+        if (now < lastAttackTime + attackInterval)
+            return;
+
+        MonsterUnit target = FindTarget();
+        if (target == null)
         {
-            StopCoroutine(attackCoroutine);
-            attackCoroutine = null;
+            nextTargetSearchTime = now + TargetRetryInterval;
+            return;
         }
+
+        Attack(target);
+        lastAttackTime = now;
     }
 
     private void UpdateAttackRangeVisual()
@@ -104,36 +143,6 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
     {
         rangeSelected = selected;
         UpdateAttackRangeVisual();
-    }
-
-    private IEnumerator CoAttack()
-    {
-        if (showDebugLog)
-        {
-            Debug.Log(
-                $"[{towerData.towerType}] 타워 활성화 | " +
-                $"비용: {towerData.BuildCost}G | " +
-                $"공격력: {towerData.minDamage}~{towerData.maxDamage} | " +
-                $"공격 주기: {towerData.attackInterval}초 | " +
-                $"피해 유형: {towerData.damageType}", this);
-        }
-
-        while (true)
-        {
-            MonsterUnit target = FindTarget();
-
-            if (target != null)
-            {
-                Attack(target);
-                float firedAt = Time.time;
-                while (Time.time < firedAt + Mathf.Max(0.01f, towerData.GetLevelStats(Level).attackInterval))
-                    yield return null;
-            }
-            else
-            {
-                yield return new WaitForSeconds(0.2f);
-            }
-        }
     }
 
     private float WorldAttackRadius => Mathf.Max(0f, towerData.GetLevelStats(Level).attackRange);
@@ -186,13 +195,14 @@ public class AttackTower : MonoBehaviour, ITowerDataProvider
         int min = Mathf.Min(stats.minDamage, stats.maxDamage);
         int max = Mathf.Max(stats.minDamage, stats.maxDamage);
         int damage = Random.Range(min, max + 1);
-        if (!CanDamageTarget(target) || towerData.bulletPrefab == null)
+        TowerBulletFactory factory = towerData.bulletFactory;
+        if (!CanDamageTarget(target) || factory == null || !factory.CanCreate)
             return;
 
         Vector3 origin = firePoint != null ? firePoint.position : transform.position;
-        TowerBullet bullet = Instantiate(towerData.bulletPrefab, origin, Quaternion.identity);
-        bullet.Launch(target, damage, towerData.damageType, towerData.bulletSpeed, towerData.blastRadius,
-            towerData.towerType == TowerType.Bomb ? BattleSound.BombImpact : null);
+        BattleSound? impactSound = towerData.towerType == TowerType.Bomb ? BattleSound.BombImpact : null;
+        factory.GetProduct(origin, target, damage,
+            towerData.damageType, towerData.bulletSpeed, towerData.blastRadius, impactSound);
 
         switch (towerData.towerType)
         {

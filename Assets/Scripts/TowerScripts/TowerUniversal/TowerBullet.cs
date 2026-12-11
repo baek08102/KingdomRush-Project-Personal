@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 
 public sealed class TowerBullet : MonoBehaviour
 {
@@ -7,6 +8,14 @@ public sealed class TowerBullet : MonoBehaviour
     [SerializeField, Min(0f)] private float arcHeight;
     [SerializeField] private bool trackTargetAlongArc;
     [SerializeField] private Sprite impactSprite;
+
+    private const float ImpactDisplayDuration = 0.18f;
+
+    private IObjectPool<TowerBullet> pool;
+    private Sprite flightSprite;
+    private Vector3 flightVisualPosition;
+    private Vector3 flightVisualScale;
+    private float impactTimeRemaining;
 
     private MonsterUnit target;
     private Vector2 origin;
@@ -19,9 +28,21 @@ public sealed class TowerBullet : MonoBehaviour
     private TowerDamageType damageType;
     private BattleSound? impactSound;
 
-    internal void Launch(MonsterUnit selectedTarget, int hitDamage, TowerDamageType hitType,
-        float worldSpeed, float radius, BattleSound? hitSound)
+    private void Awake()
     {
+        if (visual == null)
+            return;
+
+        flightSprite = visual.sprite;
+        flightVisualPosition = visual.transform.localPosition;
+        flightVisualScale = visual.transform.localScale;
+    }
+
+    internal void Launch(MonsterUnit selectedTarget, int hitDamage, TowerDamageType hitType,
+        float worldSpeed, float radius, BattleSound? hitSound, IObjectPool<TowerBullet> ownerPool)
+    {
+        pool = ownerPool;
+        elapsed = 0f;
         target = selectedTarget;
         damage = hitDamage;
         damageType = hitType;
@@ -41,6 +62,14 @@ public sealed class TowerBullet : MonoBehaviour
 
     private void Update()
     {
+        if (impactTimeRemaining > 0f)
+        {
+            impactTimeRemaining -= Time.deltaTime;
+            if (impactTimeRemaining <= 0f)
+                ReturnToPool();
+            return;
+        }
+
         if (speed <= 0f)
             return;
 
@@ -70,7 +99,7 @@ public sealed class TowerBullet : MonoBehaviour
         // 추적 중 사라지거나 너무 멀어진 투사체가 씬에 남지 않도록 한다.
         if (elapsed > Mathf.Max(4f, flightDuration + 1f))
         {
-            Destroy(gameObject);
+            ReturnToPool();
             return;
         }
 
@@ -89,7 +118,7 @@ public sealed class TowerBullet : MonoBehaviour
 
     private void Impact()
     {
-        enabled = false;
+        speed = 0f;
         if (impactSound is BattleSound sound)
             GameAudio.PlayBattle(sound, transform.position);
 
@@ -116,7 +145,7 @@ public sealed class TowerBullet : MonoBehaviour
 
         if (impactSprite == null || visual == null)
         {
-            Destroy(gameObject);
+            ReturnToPool();
             return;
         }
 
@@ -124,7 +153,24 @@ public sealed class TowerBullet : MonoBehaviour
         visual.sprite = impactSprite;
         visual.transform.localPosition = Vector3.zero;
         AttackTower.FitWorldSprite(visual, Vector2.one * Mathf.Max(0.4f, blastRadius * 1.6f));
-        Destroy(gameObject, 0.18f);
+        impactTimeRemaining = ImpactDisplayDuration;
+    }
+
+    private void ReturnToPool()
+    {
+        target = null;
+        speed = 0f;
+        impactTimeRemaining = 0f;
+        gameObject.SetActive(false);
+
+        if (visual != null)
+        {
+            visual.sprite = flightSprite;
+            visual.transform.localPosition = flightVisualPosition;
+            visual.transform.localScale = flightVisualScale;
+        }
+
+        pool.Release(this);
     }
 
     private void ApplyDamage(MonsterUnit enemy)

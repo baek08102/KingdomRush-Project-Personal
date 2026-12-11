@@ -33,7 +33,7 @@ MonoBehaviour:
     maxDamage: 74
     attackInterval: 1.5
     attackRange: 2.44
-  bulletPrefab: {fileID: 110003, guid: f5a0d3b7d59a4f0897a08bf85f49fc6b, type: 3}
+  bulletFactory: {fileID: 11400000, guid: e958375e48ac466ebc0889c92834be37, type: 2}
   bulletSpeed: 6.5
   blastRadius: 0
   damageType: 1

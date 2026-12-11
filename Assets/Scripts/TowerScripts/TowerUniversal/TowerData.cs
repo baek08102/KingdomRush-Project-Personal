@@ -51,7 +51,7 @@ public class TowerData : ScriptableObject
     };
 
     [Header("투사체")]
-    public TowerBullet bulletPrefab;
+    public TowerBulletFactory bulletFactory;
     [Tooltip("초당 이동하는 월드 거리")]
     [Min(0.01f)] public float bulletSpeed = 7f;
     [Tooltip("월드 단위의 폭발 반지름. 0이면 단일 대상만 공격합니다.")]
