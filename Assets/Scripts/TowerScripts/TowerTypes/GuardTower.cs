@@ -49,6 +49,9 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
     private SpriteRenderer rallyPreview;
     private static GuardTower activeWorldRally;
     private static int worldRallyInputFrame = -1;
+    private InputAction pointerPositionAction;
+    private InputAction confirmRallyAction;
+    private bool confirmRallyRequested;
     private Vector2 worldRallyPosition;
     private GuardRallyRoad road;
     private bool hasRallyPosition;
@@ -121,8 +124,11 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
 
     private void Update()
     {
+        bool confirmRequested = confirmRallyRequested;
+        confirmRallyRequested = false;
+
         if (activeWorldRally == this && !BattleHud.BlocksWorldInput)
-            UpdateWorldRally();
+            UpdateWorldRally(confirmRequested);
     }
 
     private void SetRallyPosition(Vector2 position)
@@ -187,6 +193,8 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         if (activeWorldRally != this)
             return;
 
+        confirmRallyAction.performed -= OnConfirmRally;
+        confirmRallyRequested = false;
         activeWorldRally = null;
         worldRallyInputFrame = Time.frameCount;
         SetWorldMarkers(false);
@@ -198,6 +206,16 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         if (!initialized || !isActiveAndEnabled || BlocksWorldBuildInput)
             return;
 
+        InputActionAsset actions = InputSystem.actions;
+        pointerPositionAction = actions?.FindAction("Battle/PointerPosition");
+        confirmRallyAction = actions?.FindAction("Battle/ConfirmRally");
+        if (pointerPositionAction == null || confirmRallyAction == null)
+        {
+            Debug.LogError("[GuardTower] Input Actions의 Battle 맵에 집결지 입력을 설정하세요.", this);
+            return;
+        }
+
+        confirmRallyAction.performed += OnConfirmRally;
         activeWorldRally = this;
         worldRallyInputFrame = Time.frameCount;
         SetWorldMarkers(true);
@@ -223,20 +241,21 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
         rallyPreviewRoot.localScale = new Vector3(1f, 0.56f, 1f);
     }
 
-    private void UpdateWorldRally()
+    private void OnConfirmRally(InputAction.CallbackContext _) => confirmRallyRequested = true;
+
+    private void UpdateWorldRally(bool confirmRequested)
     {
         if (worldInvalidRally != null && Time.unscaledTime >= invalidIndicatorUntil)
             worldInvalidRally.enabled = false;
 
-        Mouse mouse = Mouse.current;
         Camera camera = Camera.main;
-        if (mouse == null || camera == null)
+        if (pointerPositionAction.controls.Count == 0 || camera == null)
         {
             if (rallyPreview != null) rallyPreview.enabled = false;
             return;
         }
 
-        Ray ray = camera.ScreenPointToRay(mouse.position.ReadValue());
+        Ray ray = camera.ScreenPointToRay(pointerPositionAction.ReadValue<Vector2>());
         if (!new Plane(Vector3.forward, transform.position).Raycast(ray, out float distance))
         {
             if (rallyPreview != null) rallyPreview.enabled = false;
@@ -253,7 +272,7 @@ public class GuardTower : MonoBehaviour, ITowerDataProvider
             rallyPreview.enabled = true;
         }
 
-        if (worldRallyInputFrame == Time.frameCount || !mouse.leftButton.wasReleasedThisFrame)
+        if (worldRallyInputFrame == Time.frameCount || !confirmRequested)
             return;
 
         if (!canDeploy)

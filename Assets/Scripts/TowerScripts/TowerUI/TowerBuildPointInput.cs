@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public sealed class TowerBuildPointInput : MonoBehaviour
 {
@@ -119,10 +120,11 @@ public sealed class TowerBuildPointInput : MonoBehaviour
         }
 
         Camera worldCamera = Camera.main;
-        if (worldCamera == null) return;
+        Mouse mouse = Mouse.current;
+        if (worldCamera == null || mouse == null) return;
 
-        Ray pointerRay = worldCamera.ScreenPointToRay(Input.mousePosition);
-        UpdatePointer(pointerRay, Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0));
+        Ray pointerRay = worldCamera.ScreenPointToRay(mouse.position.ReadValue());
+        UpdatePointer(pointerRay, mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame);
     }
 
     private void OnDisable()
