@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using UnityEngine.InputSystem;
+#endif
 
 public sealed class GameManager : MonoBehaviour
 {
@@ -48,11 +51,38 @@ public sealed class GameManager : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_EDITOR
+        if (TryDebugFinishBattle())
+            return;
+#endif
+
         if (HasNextWave && CurrentWave > 0 && Time.timeAsDouble >= nextWaveAt)
             BeginWave(0);
 
         TryCompleteStage();
     }
+
+#if UNITY_EDITOR
+    private bool TryDebugFinishBattle()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (IsFinished || keyboard == null)
+            return false;
+
+        if (keyboard.f9Key.wasPressedThisFrame)
+        {
+            SetState(BattleState.Victory);
+            return true;
+        }
+
+        if (!keyboard.f10Key.wasPressedThisFrame)
+            return false;
+
+        Lives = 0;
+        SetState(BattleState.Defeat);
+        return true;
+    }
+#endif
 
     public void StartNextWave()
     {
