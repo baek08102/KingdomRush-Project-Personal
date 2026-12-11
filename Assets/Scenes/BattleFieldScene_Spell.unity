@@ -4154,6 +4154,8 @@ GameObject:
   - component: {fileID: 1346136092}
   - component: {fileID: 1346136091}
   - component: {fileID: 1346136090}
+  - component: {fileID: 908729440120570011}
+  - component: {fileID: 908729440120570012}
   - component: {fileID: 1346136089}
   m_Layer: 0
   m_Name: Game Manager
@@ -4189,14 +4191,42 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BattleHud
   gameManager: {fileID: 1346136094}
-  wallet: {fileID: 1346136093}
   spells: {fileID: 1346136091}
-  waveLabel: {fileID: 108983953}
-  livesLabel: {fileID: 1025129232}
-  goldLabel: {fileID: 1899461811}
   firstSpell: {fileID: 34112505}
   secondSpell: {fileID: 1360978792}
   battleCamera: {fileID: 1661965726}
+--- !u!114 &908729440120570011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1346136088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10cbd6b7a6464d17854cc1129014fb61, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BattleHudView
+  waveLabel: {fileID: 108983953}
+  livesLabel: {fileID: 1025129232}
+  goldLabel: {fileID: 1899461811}
+  victoryWindow: {fileID: 0}
+  defeatWindow: {fileID: 0}
+--- !u!114 &908729440120570012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1346136088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6128d28ac79c429b8de130a1cd7436d3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BattleHudPresenter
+  gameManager: {fileID: 1346136094}
+  wallet: {fileID: 1346136093}
+  view: {fileID: 908729440120570011}
 --- !u!114 &1346136091
 MonoBehaviour:
   m_ObjectHideFlags: 0

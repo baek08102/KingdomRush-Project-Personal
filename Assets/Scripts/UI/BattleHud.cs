@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -10,22 +9,14 @@ public sealed class BattleHud : MonoBehaviour
     private const float SpellReadyFlashDuration = 0.25f;
 
     [SerializeField] private GameManager gameManager;
-    [SerializeField] private GoldWallet wallet;
     [SerializeField] private SpellController spells;
-    [SerializeField] private TMP_Text waveLabel;
-    [SerializeField] private TMP_Text livesLabel;
-    [SerializeField] private TMP_Text goldLabel;
     [SerializeField] private Button firstSpell;
     [SerializeField] private Button secondSpell;
     [SerializeField] private Camera battleCamera;
-    [SerializeField] private Transform victoryWindow;
-    [SerializeField] private Transform defeatWindow;
 
     private static BattleHud targetingHud;
     private static int lastTargetingFrame = -1;
     private int selectedSpell = -1;
-    private Color goldColor;
-    private float goldFlashEnd;
     private Sprite firstNormalSprite;
     private Sprite secondNormalSprite;
     private bool firstCoolingDown;
@@ -39,23 +30,15 @@ public sealed class BattleHud : MonoBehaviour
 
     private void Awake()
     {
-        goldColor = goldLabel.color;
         firstNormalSprite = firstSpell.image != null ? firstSpell.image.sprite : null;
         secondNormalSprite = secondSpell.image != null ? secondSpell.image.sprite : null;
     }
 
     private void OnEnable()
     {
-        wallet.BalanceChanged += ShowGold;
-        gameManager.StateChanged += ShowBattleState;
+        gameManager.StateChanged += OnBattleStateChanged;
         firstSpell.onClick.AddListener(SelectFirstSpell);
         secondSpell.onClick.AddListener(SelectSecondSpell);
-    }
-
-    private void Start()
-    {
-        ShowGold(wallet.Balance, 0);
-        ShowBattleState();
     }
 
     private void OnDisable()
@@ -64,20 +47,13 @@ public sealed class BattleHud : MonoBehaviour
         firstReadyFlashEnd = secondReadyFlashEnd = 0f;
         if (targetingHud == this) ClearTargeting();
         else RefreshSpellSprites();
-        wallet.BalanceChanged -= ShowGold;
-        gameManager.StateChanged -= ShowBattleState;
+        gameManager.StateChanged -= OnBattleStateChanged;
         if (firstSpell != null) firstSpell.onClick.RemoveListener(SelectFirstSpell);
         if (secondSpell != null) secondSpell.onClick.RemoveListener(SelectSecondSpell);
     }
 
     private void Update()
     {
-        if (goldFlashEnd > 0f && Time.unscaledTime >= goldFlashEnd)
-        {
-            goldLabel.color = goldColor;
-            goldFlashEnd = 0f;
-        }
-
         UpdateSpellButton(0, firstSpell, ref firstCoolingDown, ref firstReadyFlashEnd);
         UpdateSpellButton(1, secondSpell, ref secondCoolingDown, ref secondReadyFlashEnd);
         RefreshSpellSprites();
@@ -123,29 +99,10 @@ public sealed class BattleHud : MonoBehaviour
         return false;
     }
 
-    private void ShowBattleState()
+    private void OnBattleStateChanged()
     {
-        int wave = Mathf.Max(1, gameManager.CurrentWave);
-        GameManager.BattleState state = gameManager.State;
-        waveLabel.text = state switch
-        {
-            GameManager.BattleState.Victory => "VICTORY",
-            GameManager.BattleState.Defeat => "DEFEAT",
-            _ => $"WAVE {wave}/{gameManager.TotalWaves}"
-        };
-        livesLabel.SetText("{0}", gameManager.Lives);
-        if (victoryWindow != null) victoryWindow.gameObject.SetActive(state == GameManager.BattleState.Victory);
-        if (defeatWindow != null) defeatWindow.gameObject.SetActive(state == GameManager.BattleState.Defeat);
         if (gameManager.IsFinished && targetingHud == this)
             ClearTargeting();
-    }
-
-    private void ShowGold(int balance, int delta)
-    {
-        goldLabel.text = balance.ToString();
-        if (delta == 0) return;
-        goldLabel.color = delta > 0 ? new Color(0.65f, 1f, 0.47f) : new Color(1f, 0.68f, 0.42f);
-        goldFlashEnd = Time.unscaledTime + 0.45f;
     }
 
     private void SelectFirstSpell() => SelectSpell(0);
