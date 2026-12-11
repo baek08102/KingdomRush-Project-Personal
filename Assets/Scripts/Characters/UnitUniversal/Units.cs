@@ -14,6 +14,7 @@ public abstract class Units : MonoBehaviour, IDamageable
     }
 
     public MonsterData data;
+    [SerializeField] private UnitHitFlash hitFlash;
 
     public int Health { get; private set; }
     public int MaxHealth { get; private set; }
@@ -118,7 +119,11 @@ public abstract class Units : MonoBehaviour, IDamageable
         int finalDamage = Mathf.Max(0, damage - Mathf.Max(0, defense));
         if (finalDamage == 0) return;
 
+        int healthBefore = Health;
         Health = Mathf.Max(0, Health - finalDamage);
+        if (hitFlash != null && Health < healthBefore)
+            hitFlash.Play();
+
         if (Health == 0) OnDie();
     }
 

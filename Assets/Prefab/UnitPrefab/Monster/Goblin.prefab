@@ -199,6 +199,7 @@ GameObject:
   - component: {fileID: 6604219803623666425}
   - component: {fileID: 3568947518824335624}
   - component: {fileID: 8403874022511249520}
+  - component: {fileID: 908729440120570023}
   m_Layer: 0
   m_Name: Goblin
   m_TagString: Untagged
@@ -351,6 +352,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MonsterUnit
   data: {fileID: 11400000, guid: 6076202c1ea166148a3fd71bbb501929, type: 2}
   healthBar: {fileID: 4352263843837386013}
+  hitFlash: {fileID: 908729440120570023}
 --- !u!95 &3568947518824335624
 Animator:
   serializedVersion: 7
@@ -399,7 +401,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 1c2b9c5f78e44327837dfd4676b0c533, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -592,3 +594,16 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &908729440120570023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3245158413634497499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62dc38c0a1244ce482a933baed65c31f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UnitHitFlash
+  body: {fileID: 8403874022511249520}

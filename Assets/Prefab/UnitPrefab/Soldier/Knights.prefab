@@ -170,6 +170,7 @@ GameObject:
   m_Component:
   - component: {fileID: 710032}
   - component: {fileID: 710033}
+  - component: {fileID: 908729440120570040}
   - component: {fileID: 6957803768519584694}
   - component: {fileID: -1008505949455287376}
   m_Layer: 0
@@ -222,7 +223,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 1c2b9c5f78e44327837dfd4676b0c533, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -267,6 +268,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 054da2ccdf86d234398d4979f9645ea4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GuardSoldier
+  hitFlash: {fileID: 908729440120570040}
   data: {fileID: 11400000, guid: 0edbfe8b3be37ed46ff728fb63c53f38, type: 2}
   detectionRange: 0.6
   combatSpacing: 0.23148148
@@ -478,3 +480,16 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &908729440120570040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6783115955272864781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62dc38c0a1244ce482a933baed65c31f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UnitHitFlash
+  body: {fileID: 710033}

@@ -8249,6 +8249,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1805135987}
   - component: {fileID: 1805135986}
+  - component: {fileID: 908729440120570040}
   - component: {fileID: 1805135985}
   - component: {fileID: 1805135984}
   m_Layer: 0
@@ -8270,6 +8271,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 17ceef1147c04003b85493559912b54f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterUnit
+  hitFlash: {fileID: 908729440120570040}
   data: {fileID: 11400000, guid: ea54fe23746691a44ab47b8810125446, type: 2}
   healthBar: {fileID: 0}
 --- !u!114 &1805135985
@@ -8408,7 +8410,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 1c2b9c5f78e44327837dfd4676b0c533, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10316,3 +10318,16 @@ SceneRoots:
   - {fileID: 1893501156}
   - {fileID: 2033962010}
   - {fileID: 1346136095}
+--- !u!114 &908729440120570040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1805135983}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62dc38c0a1244ce482a933baed65c31f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UnitHitFlash
+  body: {fileID: 1805135986}
