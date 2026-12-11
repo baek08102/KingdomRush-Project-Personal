@@ -16,7 +16,8 @@ public sealed class TowerActionMenu : MonoBehaviour
     private GuardTower guardTower;
     private SpriteRenderer towerArt;
     private Color normalTint;
-    private bool hovered;
+    private Collider2D towerHitbox;
+    private bool towerPressed;
     private float hoverWeight;
     private int openedFrame;
     private GoldWallet menuWallet;
@@ -45,9 +46,10 @@ public sealed class TowerActionMenu : MonoBehaviour
         if (art != null && art.TryGetComponent(out towerArt))
             normalTint = towerArt.color;
 
-        if (!TryGetComponent<Collider2D>(out _))
+        if (!TryGetComponent(out towerHitbox))
         {
             var hitbox = gameObject.AddComponent<BoxCollider2D>();
+            towerHitbox = hitbox;
             if (towerArt != null)
             {
                 hitbox.offset = transform.InverseTransformPoint(towerArt.bounds.center);
@@ -56,22 +58,38 @@ public sealed class TowerActionMenu : MonoBehaviour
         }
     }
 
-    private void OnMouseUpAsButton()
+    private void LateUpdate()
     {
-        if (menu == null || GuardTower.BlocksWorldBuildInput || BattleHud.BlocksWorldInput ||
-            lastActionFrame == Time.frameCount)
-            return;
-
         Mouse mouse = Mouse.current;
         Camera camera = Camera.main;
-        if (mouse != null && camera != null)
+        if (mouse == null || camera == null || GuardTower.BlocksWorldBuildInput || BattleHud.BlocksWorldInput)
         {
-            Ray ray = camera.ScreenPointToRay(mouse.position.ReadValue());
-            if (TowerBuildPointInput.BlocksTowerSelection(ray) ||
-                (openMenu != null && openMenu.FindAction(ray) != null))
-                return;
+            towerPressed = false;
+            UpdateTowerHover(false);
+            return;
         }
 
+        // Build menus and open tower actions process the click in Update first.
+        Ray ray = camera.ScreenPointToRay(mouse.position.ReadValue());
+        bool overTower = lastActionFrame != Time.frameCount && IsOverTower(ray) &&
+            !TowerBuildPointInput.BlocksTowerSelection(ray) &&
+            (openMenu == null || openMenu.FindAction(ray) == null);
+        UpdateTowerHover(overTower);
+
+        if (mouse.leftButton.wasPressedThisFrame)
+            towerPressed = overTower;
+        if (!mouse.leftButton.wasReleasedThisFrame)
+            return;
+
+        bool clickedTower = towerPressed && overTower;
+        towerPressed = false;
+        if (clickedTower)
+            ToggleMenu();
+    }
+
+    private void ToggleMenu()
+    {
+        lastActionFrame = Time.frameCount;
         if (openMenu == this)
         {
             Close();
@@ -91,14 +109,6 @@ public sealed class TowerActionMenu : MonoBehaviour
 
     private void Update()
     {
-        if (towerArt != null && (hovered || hoverWeight > 0f))
-        {
-            hoverWeight = GuardTower.BlocksWorldBuildInput || BattleHud.BlocksWorldInput ? 0f :
-                Mathf.MoveTowards(hoverWeight, hovered ? 1f : 0f, Time.unscaledDeltaTime * 12f);
-            Color hoverTint = new(1f, 0.85f, 0.48f, normalTint.a);
-            towerArt.color = Color.Lerp(normalTint, hoverTint, hoverWeight);
-        }
-
         if (openMenu != this || openedFrame == Time.frameCount || BattleHud.BlocksWorldInput)
         {
             hoveredAction = null;
@@ -133,7 +143,9 @@ public sealed class TowerActionMenu : MonoBehaviour
         pressedAction = null;
         if (!clickedAction)
         {
-            if (action == null) Close();
+            bool clickedTowerBody = (towerPressed || pressed) && IsOverTower(ray);
+            if (action == null && !clickedTowerBody)
+                Close();
             return;
         }
 
@@ -175,8 +187,22 @@ public sealed class TowerActionMenu : MonoBehaviour
         menu.UpgradeButton.color = upgradeButtonColor * new Color(brightness, brightness, brightness, 1f);
     }
 
-    private void OnMouseEnter() => hovered = true;
-    private void OnMouseExit() => hovered = false;
+    private bool IsOverTower(Ray ray)
+    {
+        return towerHitbox != null &&
+            new Plane(Vector3.forward, towerHitbox.transform.position).Raycast(ray, out float distance) &&
+            ContainsPoint(towerHitbox, ray.GetPoint(distance));
+    }
+
+    private void UpdateTowerHover(bool hovered)
+    {
+        if (towerArt == null || (!hovered && hoverWeight <= 0f))
+            return;
+
+        hoverWeight = Mathf.MoveTowards(hoverWeight, hovered ? 1f : 0f, Time.unscaledDeltaTime * 12f);
+        Color hoverTint = new(1f, 0.85f, 0.48f, normalTint.a);
+        towerArt.color = Color.Lerp(normalTint, hoverTint, hoverWeight);
+    }
 
     private BoxCollider2D FindAction(Ray ray)
     {
@@ -190,7 +216,7 @@ public sealed class TowerActionMenu : MonoBehaviour
         return null;
     }
 
-    private static bool ContainsPoint(BoxCollider2D hitbox, Vector2 point) =>
+    private static bool ContainsPoint(Collider2D hitbox, Vector2 point) =>
         hitbox != null && hitbox.isActiveAndEnabled && hitbox.OverlapPoint(point);
 
     private void Close()
@@ -210,7 +236,7 @@ public sealed class TowerActionMenu : MonoBehaviour
     private void OnDisable()
     {
         Close();
-        hovered = false;
+        towerPressed = false;
         hoverWeight = 0f;
         if (towerArt != null) towerArt.color = normalTint;
     }
